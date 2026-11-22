@@ -1,9 +1,9 @@
 /* Noise Risk Assessment (NRA) report generator — OSH (Noise Exposure) Regulations 2019 / ICOP 2019 */
 const KEY="ihcc_noise1";
 const LIM={exc:82,nel:85,max:115,peak:140};
-const BLANK={info:{type:"Initial",workplace:"workplace",phpNrr:"24",phpModel:"",workDays:"Monday - Friday",workHours:"8:00 am – 5:00 pm",breaks:"Lunch Break 1.00 pm – 2.00 pm",exposureType:"Continuous & Intermittent",nature:"Routine"},
+const BLANK={info:{type:"Initial",workplace:"",phpNrr:"",phpModel:"",workDays:"",workHours:"",breaks:"",exposureType:"",nature:""},
   inst:[],seg:[],area:[],src:[],ctl:{eng:[],adm:[],warn:[]},php:[],personal:[],text:{},att:{}};
-let st=Store.load(KEY,BLANK);if(!st.info.consName)applyCompanyDefault(st.info);
+let st=Store.load(KEY,BLANK);
 st.att=st.att||{};
 const NOISE_APPX=[["A","PROCESS FLOWCHART"],["B","SITE LAYOUT WITH EQUIPMENT AND PERSONNEL MONITORED"],["C","NOISE MAPPING"],["D","PERSONAL DATA SHEET"],["E","COMPUTER PRINT OUT"],["F","CALIBRATION CERTIFICATE"],["G","NOISE RISK ASSESSOR CERTIFICATE"],["H","FORM A (BORANG PENGESAHAN MAJIKAN)"],["I","AREA & PERSONNEL MONITORING PHOTOS"]];
 /* equipment history: every report's instrument list is kept so it can be copied into the next report */

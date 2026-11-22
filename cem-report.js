@@ -544,14 +544,15 @@ $("#bWipe").onclick=async()=>{
   for(const k of ids){try{await idb.del(k)}catch(e){}}
   replaceState(keep);rerenderEverything();if(canEditCloud())cloudSave();toast("All data in this report cleared")};
 
-/* company details shared online as the default for new reports */
+/* company details shared online as the default for new reports (logo kept per company) */
+const logoPath=()=>window.__org?`company-${window.__org}/logo`:"company/logo";
 async function onCompanyChange(c){if(!canEditCloud())return;const sb=window.__sb;
-  try{if(c.logoName){const lg=await idb.get("logo");if(lg)await sb.storage.from(BUCKET).upload("company/logo",new Blob([lg.data],{type:lg.type}),{upsert:true,contentType:lg.type})}
+  try{if(c.logoName){const lg=await idb.get("logo");if(lg)await sb.storage.from(BUCKET).upload(logoPath(),new Blob([lg.data],{type:lg.type}),{upsert:true,contentType:lg.type})}
     await sb.from("ih_settings").upsert({key:"company",value:{...c,logoType:c.logoName?((await idb.get("logo"))||{}).type:""}})}catch(e){console.warn("company default not saved online",e)}}
 async function pullCompanyDefault(){const sb=window.__sb;try{const {data}=await sb.from("ih_settings").select("value").eq("key","company").maybeSingle();if(!data||!data.value)return;
   const c=data.value;try{localStorage.setItem("ihcc_company",JSON.stringify(c))}catch(e){}
-  if(c.logoName&&!(await idb.get("logo"))){const {data:blob}=await sb.storage.from(BUCKET).download("company/logo");if(blob)await idb.put("logo",{name:c.logoName,type:c.logoType||blob.type,data:await blob.arrayBuffer()})}
-  if(!st.info.consName&&!st.rows.length){COMP_KEYS.forEach(k=>{if(c[k])st.info[k]=c[k]});save();renderInfo()}}catch(e){console.warn(e)}}
+  if(c.logoName&&!(await idb.get("logo"))){let {data:blob}=await sb.storage.from(BUCKET).download(logoPath());if(!blob&&window.__org)({data:blob}=await sb.storage.from(BUCKET).download("company/logo"));if(blob)await idb.put("logo",{name:c.logoName,type:c.logoType||blob.type,data:await blob.arrayBuffer()})}
+}catch(e){console.warn(e)}}
 
 /* ---------------- start ---------------- */
 function renderAll(){renderParams();renderPoints();renderRows();renderOut();renderTexts(true);renderSavePreview()}
@@ -562,8 +563,9 @@ fillChemList();renderInfo();renderEquip();renderControls();renderAll();renderTex
   if(C.TEST_MODE){document.body.style.visibility="visible";cloudStatus("Saved on this device only (test mode)");return}
   try{if(!window.supabase||!C.SUPABASE_URL||C.SUPABASE_URL.includes("YOUR-PROJECT"))return go();
     const sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);const {data:{session}}=await sb.auth.getSession();if(!session)return go();
-    const {data}=await sb.from("app_users").select("role").eq("email",(session.user.email||"").toLowerCase()).maybeSingle();if(!data)return go();
-    window.__sb=sb;window.__role=data.role;if(data.role==="viewer"){const b=$("#bSave");b.disabled=true;$("#bNew").style.display="none";$("#bWipe").style.display="none";$("#svMsg").textContent="View-only account: saving to the dashboard needs editor access.";cloudStatus("View only")}
+    const {data}=await sb.from("app_users").select("*").eq("email",(session.user.email||"").toLowerCase()).maybeSingle();if(!data)return go();
+    if(data.valid_until&&data.valid_until<new Date().toISOString().slice(0,10))return go();
+    window.__sb=sb;window.__role=data.role;window.__org=data.org_id||"";if(data.org_id){try{const {data:o}=await sb.from("organizations").select("plan").eq("id",data.org_id).maybeSingle();if(o&&o.plan==="basic")document.body.classList.add("pdfOnly")}catch(e){}}if(data.role==="viewer"){const b=$("#bSave");b.disabled=true;$("#bNew").style.display="none";$("#bWipe").style.display="none";$("#svMsg").textContent="View-only account: saving to the dashboard needs editor access.";cloudStatus("View only")}
     document.body.style.visibility="visible";
     await pullCompanyDefault();
     const q=new URLSearchParams(location.search);

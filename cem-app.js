@@ -8,8 +8,8 @@ function busy(on,msg){$("#busy").classList.toggle("show",!!on);if(msg)$("#busyMs
 const PDFJS="https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/build/";
 const TESS="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
 const APPX=[["A","CERTIFICATE OF COMPETENCY"],["B","FORM A"],["C","PROCESS FLOWCHART"],["D","METHOD USED"],["E","CALIBRATION CERTIFICATE"],["F","DATA AND CALCULATION FORM"],["G","CERTIFICATE OF ANALYSIS"],["H","PLAN LAYOUT"]];
-const DEF_INFO={htPos:"Industrial Hygiene Executive (HT1)",hours:"Normal, 08:00 am – 5:00 pm; break 12:00 pm – 1:00 pm",area:"Plant",
-  consName:"Environmental Science (M) Sdn. Bhd.",consAddr:"No.9, Persiaran Industri, Sri Damansara, 52200 Kuala Lumpur, Malaysia.",consTel:"Tel : 03 - 6273 6013 Fax : 03 - 6275 9325",consEmail:"E-mail: general@esm.com.my"};
+const DEF_INFO={htPos:"",hours:"",area:"",
+  consName:"",consAddr:"",consTel:"",consEmail:""};  /* each company keys in its own details (saved as its default) */
 const ENG=["Local exhaust ventilation (LEV) at source","General / dilution ventilation","Enclosure or isolation of the source","Wet method / water spray dust suppression","Dust collector / bag filter","Automation / remote or cabin operation"];
 const ADM=["Safe work procedure (SOP) in place","Job rotation / limited exposure time","Housekeeping by vacuum or wet cleaning","Chemical hazard training given","Warning signage at exposure area","Restricted access to exposure area","LEV examined and tested within the last 12 months"];
 const PPE=["Chemical-resistant gloves","Safety goggles / face shield","Coverall","Safety boots"];
@@ -57,8 +57,8 @@ const CUR="ihcc_cem_current",lkey=id=>KEY+":"+id;
 const newId=()=>(crypto.randomUUID?crypto.randomUUID():"r-"+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
 const COMP_KEYS=["consName","consAddr","consTel","consEmail","logoName"];
 function companyDefault(){try{return JSON.parse(localStorage.getItem("ihcc_company"))||{}}catch(e){return{}}}
-function saveCompanyDefault(){const c={};COMP_KEYS.forEach(k=>c[k]=st.info[k]||"");try{localStorage.setItem("ihcc_company",JSON.stringify(c))}catch(e){}if(typeof onCompanyChange==="function")onCompanyChange(c)}
-function freshState(){return{env:{Tc:25,Pc:760,T:25,P:760},reportId:newId(),jobId:null,info:{...DEF_INFO,...companyDefault()},params:defaultParams(),points:{},rows:[],divTotal:false,text:{},att:{},ctl:{eng:[],adm:[],ppe:[]},up:{},meta:{}}}
+function saveCompanyDefault(){const c={},old=companyDefault();COMP_KEYS.forEach(k=>c[k]=st.info[k]||"");if(!c.logoName&&old.logoName&&!st.__logoRemoved)c.logoName=old.logoName;try{localStorage.setItem("ihcc_company",JSON.stringify(c))}catch(e){}if(typeof onCompanyChange==="function")onCompanyChange(c)}
+function freshState(){return{env:{Tc:25,Pc:760,T:25,P:760},reportId:newId(),jobId:null,info:{...DEF_INFO},params:defaultParams(),points:{},rows:[],divTotal:false,text:{},att:{},ctl:{eng:[],adm:[],ppe:[]},up:{},meta:{}}}
 function load(){try{const id=localStorage.getItem(CUR);if(id){const d=JSON.parse(localStorage.getItem(lkey(id)));if(d)return d}
   const old=JSON.parse(localStorage.getItem(KEY));if(old){old.reportId=old.reportId||newId();return old}}catch(e){}return null}
 function normState(){st.info={...DEF_INFO,...st.info};st.ctl={eng:[],adm:[],ppe:[],...st.ctl};st.up=st.up||{};st.meta=st.meta||{};st.att=st.att||{};st.text=st.text||{};st.points=st.points||{};st.rows=st.rows||[];if(!st.params||!st.params.length)st.params=defaultParams();
@@ -67,7 +67,11 @@ function normState(){st.info={...DEF_INFO,...st.info};st.ctl={eng:[],adm:[],ppe:
   Object.values(st.points).forEach(p=>{if(p.task&&!p.area)p.area=p.task;delete p.task});
   st.params.forEach(p=>{if(p.db!=null&&DB[p.db]){const e=DB[p.db];if(p.ceilPpm===undefined){p.ceilPpm=nnum(e.cppm)??"";p.ceilMg=nnum(e.cmg)??""}if(p.ppm===undefined||p.ppm==="")p.ppm=nnum(e.ppm)??""}})}
 const st=Object.assign(freshState(),load()||{});normState();
-let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(lkey(st.reportId),JSON.stringify(st));localStorage.setItem(CUR,st.reportId)}catch(e){}
+/* the last equipment list you really filled in is remembered for "Use my saved equipment" */
+const EQ_SAVED="ihcc_cem_equip_saved";
+function rememberEquipCEM(){const E=st.equip||[];const real=E.some(e=>e.photos.length||(e.details&&e.details.trim()!==EQ_TPL&&!EQ_DEF.some(([,d])=>d===e.details)));
+  if(!real)return;try{localStorage.setItem(EQ_SAVED,JSON.stringify({at:Date.now(),equip:E.map(e=>({name:e.name,details:e.details,photos:[...e.photos]}))}))}catch(e){}}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{rememberEquipCEM();try{localStorage.setItem(lkey(st.reportId),JSON.stringify(st));localStorage.setItem(CUR,st.reportId)}catch(e){}
   if(typeof onLocalSave==="function")onLocalSave()},200)}
 function replaceState(d){Object.keys(st).forEach(k=>delete st[k]);Object.assign(st,freshState(),d||{});normState();ensureEquip();save()}
 const idb={db:null,
@@ -101,6 +105,15 @@ function renderEquip(){
   $$("[data-equp]").forEach(b=>b.onclick=()=>{const i=+b.dataset.equp;[st.equip[i-1],st.equip[i]]=[st.equip[i],st.equip[i-1]];save();renderEquip()});
 }
 $("#bEqAdd").onclick=()=>{st.equip.push({id:uid(),name:"",details:EQ_TPL,photos:[]});save();renderEquip();const ins=$$("[data-eq][data-k=name]");ins[ins.length-1].focus()};
+$("#bEqSaved").onclick=async()=>{let S=null;try{S=JSON.parse(localStorage.getItem(EQ_SAVED))}catch(e){}
+  if(!S||!S.equip||!S.equip.length)return toast("No saved equipment yet. Fill in the equipment once and it is remembered.");
+  const has=st.equip.some(e=>e.photos.length||(e.details&&e.details.trim()!==EQ_TPL&&!EQ_DEF.some(([,d])=>d===e.details)));
+  if(has&&!confirm("Replace the current equipment list with your saved equipment?"))return;
+  busy(true,"Copying equipment…");
+  try{const old=st.equip;const N=[];for(const e of S.equip){const ph=[];for(const pid of e.photos||[]){const d=await idb.get("photo:"+pid).catch(()=>null);if(d){const id=uid();await idb.put("photo:"+id,d);ph.push(id)}}
+      N.push({id:uid(),name:e.name||"",details:e.details||"",photos:ph})}
+    old.forEach(e=>e.photos.forEach(p=>idb.del("photo:"+p)));st.equip=N}finally{busy(false)}
+  save();renderEquip();toast(`Equipment filled in (${st.equip.length} items, saved ${new Date(S.at).toLocaleDateString("en-GB")})`)};
 $("#bEqReset").onclick=()=>{if(!confirm("Replace the equipment list with the default 4 items? Photos on removed items will be deleted."))return;
   st.equip.forEach(e=>e.photos.forEach(p=>idb.del("photo:"+p)));st.equip=EQ_DEF.map(([n,d])=>({id:uid(),name:n,details:d,photos:[]}));save();renderEquip()};
 
@@ -152,7 +165,9 @@ $("#logoIn").onchange=async e=>{const fl=e.target.files[0];e.target.value="";if(
   try{const bmp=await createImageBitmap(fl);if(Math.max(bmp.width,bmp.height)>600){const k=600/Math.max(bmp.width,bmp.height),c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
     const b=await new Promise(r=>c.toBlob(r,"image/png"));data=await b.arrayBuffer();type="image/png"}}catch(err){}
   await idb.put("logo",{name:fl.name,type,data});st.info.logoName=fl.name;if(st.up)delete st.up.logo;save();saveCompanyDefault();renderLogo();toast("Logo saved. It will appear on the cover page.")};
-$("#logoDel").onclick=async()=>{await idb.del("logo");st.info.logoName="";save();saveCompanyDefault();renderLogo();toast("Logo removed")};
+$("#useCo").onclick=()=>{const d=companyDefault();if(!d.consName&&!d.logoName)return toast("No saved company details yet. Key them in once and they are remembered.");
+  COMP_KEYS.forEach(k=>{if(d[k]!=null)st.info[k]=d[k]});save();renderInfo();renderLogo();toast("Company details filled in")};
+$("#logoDel").onclick=async()=>{await idb.del("logo");st.info.logoName="";st.__logoRemoved=true;save();saveCompanyDefault();delete st.__logoRemoved;renderLogo();toast("Logo removed")};
 function renderControls(){const C=st.ctl;
   const box=(id,list,key)=>{$(id).innerHTML=list.map((t,i)=>`<label class="chk"><input type="checkbox" data-ck="${key}" value="${esc(t)}" ${C[key].includes(t)?"checked":""}>${esc(t)}</label>`).join("")};
   box("#cEng",ENG,"eng");box("#cAdm",ADM,"adm");box("#cPpe",PPE,"ppe");
@@ -205,7 +220,7 @@ function renderRows(){renderPoints();renderEnv();
       <div><label>Calibrated flow fc (L/min)</label><input data-gfc="${gi}" inputmode="decimal" value="${esc(r0.fc??"")}"></div>
      </div>
      ${p.db!=null?`<div class="srcok">${esc(srcLine(p))}${p.edited?" · values edited":""}</div>`:`<div class="srcman">${r0.param?"PEL entered manually (not from Schedule I).":"Choose a parameter."}</div>`}
-     <div class="ts"><table><tr><th>Sample No.</th><th>Period (e.g. 0830-1130)</th><th>Duration (min)</th><th>Mass (µg)</th><th>ND</th><th>Ci (mg/m³)</th><th class="noP"></th></tr>
+     <div class="ts"><table><tr><th>Sample No.</th><th>Period (e.g. 0830-1130)</th><th>Duration (min)</th><th>Mass (<span class="nc">µg</span>)</th><th>ND</th><th>Ci (mg/m³)</th><th class="noP"></th></tr>
       ${idx.map(i=>{const r=st.rows[i],nd=/^</.test(String(r.mass||""));return`<tr><td><input data-r="${i}" data-k="sample" value="${esc(r.sample)}"></td><td><input data-r="${i}" data-k="period" value="${esc(r.period)}"></td>
        <td><input data-r="${i}" data-k="t" inputmode="decimal" value="${esc(r.t)}" style="min-width:70px"></td><td><input data-r="${i}" data-k="mass" inputmode="decimal" value="${esc(String(r.mass??"").replace(/^<\s*/,""))}" style="min-width:80px"></td>
        <td><input type="checkbox" data-nd="${i}" ${nd?"checked":""} title="Below detection limit (result shown as “<”)"></td><td class="n" data-ci="${i}">${ciCell(r)}</td><td class="noP"><button class="sm" data-del="${i}" title="Delete row">✕</button></td></tr>`}).join("")}</table></div>
@@ -244,7 +259,7 @@ function twaExpr(g){if(!g.complete)return"TWA₈: enter fc, t, temperatures, pre
 function renderOut(){
   const G=groups();$("#divLbl").textContent=st.divTotal?"Σt (total sampling duration)":"480";
   $("#calc").innerHTML=G.length?G.map(g=>`<div style="margin-bottom:14px"><div style="font-size:13px;margin-bottom:4px"><b>${esc(st.info.client||"Client")}</b> — Point: ${esc(g.point)} — Parameter: ${esc(g.param)} — ${esc(g.worker)}</div>
-   <div class="ts"><table><tr><th>Sample</th><th>Period (hrs)</th><th>fc (L/min)</th><th>t (min)</th><th>Tc (K)</th><th>Pc</th><th>T (K)</th><th>P</th><th>M (µg)</th><th>Vm (L)</th><th>Vs (L)</th><th>Ci (mg/m³)</th></tr>
+   <div class="ts"><table><tr><th>Sample</th><th>Period (hrs)</th><th>fc (L/min)</th><th>t (min)</th><th>Tc (K)</th><th>Pc</th><th>T (K)</th><th>P</th><th>M (<span class="nc">µg</span>)</th><th>Vm (L)</th><th>Vs (L)</th><th>Ci (mg/m³)</th></tr>
    ${g.rows.map(({r,c})=>`<tr><td>${esc(r.sample)||"–"}</td><td>${esc(r.period)||"–"}</td><td class="n">${f(num(r.fc),4)}</td><td class="n">${f(num(r.t),0)}</td><td class="n">${f(c.TcK,1)}</td><td class="n">${esc(r.Pc)}</td><td class="n">${f(c.TK,1)}</td><td class="n">${esc(r.P)}</td><td class="n">${esc(r.mass)||"–"}</td><td class="n">${f(c.Vm,1)}</td><td class="n">${f(c.Vs,1)}</td><td class="n">${c.Ci==null?"–":(c.lt?"<":"")+f(c.Ci,3)}</td></tr>`).join("")}</table></div>
    <div class="muted" style="font-size:12.5px;margin-top:4px">${twaExpr(g)}</div></div>`).join(""):'<p class="muted">–</p>';
   $("#tSum").innerHTML=`<tr><th>Name (Sample No)</th><th>Parameter</th><th>Sampling duration</th><th>Exposure level (mg/m³)</th><th>PEL 8-hr TWA / MEL (mg/m³)</th><th>% of limit</th><th>Remarks</th></tr>`+
@@ -285,7 +300,7 @@ function buildCells(items,tol){
     L.items.forEach(it=>{if(cur&&(it.x-(cur.x+cur.w)<(tol>3?7:4)||tol>3&&/^[A-Z]{1,5}$/i.test(cur.t)&&/^\d{1,6}$/.test(it.t)&&it.x-(cur.x+cur.w)<16)){cur.t+=(it.x-(cur.x+cur.w)>0.8?" ":"")+it.t;cur.w=it.x+it.w-cur.x}else{cur={...it,y:L.y};cells.push(cur)}})});
   return{cells,lines,text:lines.map(L=>L.items.map(i=>i.t).join(" ")).join("\n")}}
 const unitFactor=u=>/^\s*mg/i.test(u||"")?1000:/^\s*ng/i.test(u||"")?0.001:1;
-const normMethod=m=>String(m||"").replace(/^(NIOSH|OSHA|MDHS|USEPA|EPA|ASTM|ISO)\s*-?\s*(\d)/i,(a,b,c)=>b.toUpperCase()+" "+c);
+const normMethod=m=>String(m||"").replace(/^NMAM\b/i,"NIOSH").replace(/\s*(using|by)\s+.*$/i,"").replace(/^(NIOSH|OSHA|MDHS|USEPA|EPA|ASTM|ISO)\s*-?\s*(\d)/i,(a,b,c)=>b.toUpperCase()+" "+c).trim();
 function scaleMass(m,k){if(k===1||/^(nd|n\.d|bdl|not)/i.test(m))return m;const lt=m.startsWith("<"),n=parseFloat(m.replace("<",""))*k;return(lt?"<":"")+String(+n.toPrecision(6))}
 /* Layout B: samples across the top as columns, chemicals down the side as rows (e.g. ALS, SGS, Intertek) */
 function parseMatrix({items,tol}){
@@ -293,7 +308,7 @@ function parseMatrix({items,tol}){
   const hdrs=cells.filter(c=>/^(client\s*)?sample\s*(id|code|no\.?|name|ref(erence)?|description)\s*:?$/i.test(c.t)||/^(client\s*)?sample\s*(id|code)\b/i.test(c.t));
   const rows=[];
   hdrs.forEach(h=>{
-    const cols=cells.filter(c=>sameLine(c,h)&&c.x>h.x+h.w&&!/^-+$/.test(c.t)&&c.t.length<=24).map(c=>({id:c.t.replace(/^.*?sample\s*(id|code)\s*:?\s*/i,"").trim(),cx:c.x+c.w/2,x:c.x})).filter(c=>c.id);
+    const cols=cells.filter(c=>sameLine(c,h)&&c.x>h.x+h.w&&!/^-+$/.test(c.t)&&c.t.length<=24).map(c=>({id:c.t.replace(/^.*?sample\s*(id|code)\s*:?\s*/i,"").trim(),cx:c.x+c.w/2,x:c.x})).filter(c=>c.id&&!/^[µμun]?g\s*\/|^mg\s*\/|^(result|parameter|method|type|environmental|hospital|factory|no\.?)\b/i.test(c.id));
     if(!cols.length)return;
     const near=(c,col)=>Math.abs(c.x+c.w/2-col.cx)<55;
     // lab sample numbers & sampling dates directly below the header
@@ -315,6 +330,30 @@ function parseMatrix({items,tol}){
         rows.push({point:/blank|^fb\b|^mb\b/i.test(col.id)?"Blank":"",sample:col.id.replace(/\s+/g," ").toUpperCase(),labId:col.lab||"",date:col.date||"",
           param:name.t.replace(/^[\*\^ø~\s]+|[\*\^ø~\s]+$/g,"").trim(),mass:/^(nd|n\.d|bdl|not)/i.test(m)?"ND":m,method:normMethod(meth&&meth.t),unit:unit?unit.t:"",lor:lor?lor.t:""})})});
   });
+  return{rows,text}}
+/* Layout C: one row per sample, columns labelled "Sample ID", "Parameter", "Result", "Method" (e.g. many local labs) */
+function parseTable({items,tol}){
+  const {cells,text}=buildCells(items,tol),rows=[],cx=c=>c.x+c.w/2;
+  const pH=cells.filter(c=>/^(parameters?|analytes?|test\s*parameters?|chemicals?)$/i.test(c.t));
+  pH.forEach(ph=>{
+    const band=c=>Math.abs(c.y-ph.y)<=45;
+    const idH=cells.find(c=>band(c)&&/^(client\s*)?sample\s*(id|code|no\.?|ref)/i.test(c.t))||cells.find(c=>band(c)&&/^sample$/i.test(c.t));
+    const resH=cells.filter(c=>band(c)&&(/^result/i.test(c.t)||/^[µμun]?g\s*\/\s*sampl|^mg\s*\/\s*sampl|^concentration/i.test(c.t))&&c.x>ph.x).sort((a,b)=>a.x-b.x)[0];
+    const mH=cells.find(c=>band(c)&&/^(test\s*)?method/i.test(c.t));
+    if(!idH||!resH)return;
+    const unitC=cells.find(c=>band(c)&&/^(µg|μg|ug|mg|ng)\s*\/\s*sampl/i.test(c.t)&&Math.abs(cx(c)-cx(resH))<120),unit=unitC?unitC.t:"µg/sample";
+    const nextH=pH.filter(o=>o.y>ph.y+45).sort((a,b)=>a.y-b.y)[0],stopY=nextH?nextH.y-10:Infinity;
+    const vals=cells.filter(c=>c.y>ph.y+10&&c.y<stopY&&Math.abs(cx(c)-cx(resH))<70&&RX_VAL.test(c.t.replace(/\s+/g,"")));
+    const nearIn=(hx,y,dx,re)=>cells.filter(c=>Math.abs(cx(c)-hx)<dx&&Math.abs(c.y-y)<=16&&(!re||re.test(c.t))).sort((a,b)=>(Math.abs(a.y-y)*4+Math.abs(cx(a)-hx))-(Math.abs(b.y-y)*4+Math.abs(cx(b)-hx)))[0];
+    vals.forEach(v=>{
+      const idc=nearIn(cx(idH),v.y,90),pc=nearIn(cx(ph),v.y,90,/[A-Za-z]{2,}/);if(!idc||!pc)return;
+      const mc=mH?nearIn(cx(mH),v.y,110,/(NIOSH|NMAM|OSHA|MDHS|EPA|ISO|ASTM)\s*\d/i):null;
+      const raw=idc.t.trim(),code=(raw.match(/\(([^)]+)\)/)||[])[1];
+      let m=v.t.replace(/\s+/g,"").replace(",",".");m=scaleMass(m,unitFactor(unit));
+      rows.push({point:/blank/i.test(raw)?"Blank":"",sample:(code||raw).replace(/\s+/g," ").toUpperCase(),labId:code?raw.replace(/\s*\([^)]*\)/,"").trim():"",date:"",
+        param:pc.t.replace(/^[\*\^ø~\s]+|[\*\^ø~\s]+$/g,"").trim(),mass:/^(nd|n\.d|bdl|not)/i.test(m)?"ND":m,method:normMethod(mc&&mc.t),unit,lor:""})});
+  });
+  const L=text.match(/\bL\s?O\s?[RDQ]\b[^=\n]{0,40}=\s*([\d][\d\s.]*?)\s*([µμu]g|mg|ng)\b/i);if(L)rows.forEach(r=>r.lor=L[1].replace(/\s+/g,"")+" "+L[2].replace(/^u/i,"µ")+"/sample");
   return{rows,text}}
 function parsePage({items,mode,tol}){
   const {cells,text}=buildCells(items,tol),sameLine=(a,b)=>Math.abs(a.y-b.y)<=tol;
@@ -360,7 +399,8 @@ async function readCoa(file){
   else if(file.type.startsWith("image/"))pages=await pagesFromImage(file);
   else throw new Error("Unsupported file type");
   let rows=[],text="",layout={row:0,matrix:0};
-  pages.forEach(p=>{const a=parsePage(p),b=parseMatrix(p),use=b.rows.length>a.rows.length?b:a;layout[use===b?"matrix":"row"]+=use.rows.length;rows=rows.concat(use.rows);text+=a.text+"\n"});
+  pages.forEach(p=>{const a=parsePage(p),b=parseMatrix(p),c=parseTable(p);let use=b.rows.length>a.rows.length?b:a;if(c.rows.length&&c.rows.length>=use.rows.length)use=c;
+    layout[use===b?"matrix":"row"]+=use.rows.length;rows=rows.concat(use.rows);text+=a.text+"\n"});
   const info=headerInfo(text);const dr=dateRange(rows.map(r=>r.date).filter(Boolean));if(dr)info.dates=dr;
   return{rows,info,bytes,layout:layout.matrix>layout.row?"columns":"rows"}}
 const normP=s=>String(s||"").toLowerCase().replace(/^\*+/,"").replace(/\((respirable|inhalable|total)\)/g," $1 ").replace(/particulate|fraction|[()*,]/g," ").replace(/\s+/g," ").trim();
@@ -389,7 +429,7 @@ function showReview(){
    ${noPts?`<div class="note">This CoA doesn't say which worker or point each sample belongs to. Type the point (P1, P2…) for each sample, or <button class="sm" id="rvAutoPt">number them P1, P2, … in order</button>. Samples already in your sample table are matched by sample code or lab no., so their points are kept.</div>`:""}
    ${fresh.length?`<div class="note">New parameter${fresh.length>1?"s":""} will be added:<br>${freshTxt}</div>`:""}
    ${(P.info.reportNo||P.info.dates)?`<label class="toggle"><input type="checkbox" id="rvInfo" checked><span>Also fill Report info from the CoA where empty: ${P.info.reportNo?`Report No. <b>${esc(P.info.reportNo)}</b>`:""} ${P.info.dates?` · Monitoring date <b>${esc(P.info.dates)}</b>`:""}</span></label>`:""}
-   <div class="ts" style="max-height:420px;margin-top:8px"><table><tr><th>Add</th><th>Point</th><th>Lab parameter</th><th>→ Your parameter</th><th>Sample ID</th>${hasLab?"<th>Lab no.</th>":""}<th>Result (µg/sample)</th><th>Method</th></tr>
+   <div class="ts" style="max-height:420px;margin-top:8px"><table><tr><th>Add</th><th>Point</th><th>Lab parameter</th><th>→ Your parameter</th><th>Sample ID</th>${hasLab?"<th>Lab no.</th>":""}<th>Result (<span class="nc">µg</span>/sample)</th><th>Method</th></tr>
    ${R.map((r,i)=>`<tr class="${r.point==="Blank"?"blank":""}"><td><input type="checkbox" data-rv="${i}" data-k="include" ${r.include?"checked":""}></td>
     <td><input data-rv="${i}" data-k="point" value="${esc(r.point)}" style="width:70px"></td><td>${esc(r.param)||"–"}</td>
     <td>${r.mapped?esc(r.mapped):`<span class="pill p-warn">new: ${esc(r.param)||"?"}</span>`}</td>

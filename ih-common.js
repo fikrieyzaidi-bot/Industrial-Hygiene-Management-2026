@@ -110,7 +110,7 @@ async function previewBlocks(B,meta,info){const w=window.open("","_blank");if(!w
 /* Same storage as CEM: localStorage "ihcc_company" + IndexedDB "ihcc_cem_files" / key "logo" */
 const COMP_KEYS=["consName","consAddr","consTel","consEmail","logoName"];
 function companyDefault(){try{return JSON.parse(localStorage.getItem("ihcc_company"))||{}}catch(e){return{}}}
-function saveCompanyDefault(info){const c={};COMP_KEYS.forEach(k=>c[k]=info[k]||"");try{localStorage.setItem("ihcc_company",JSON.stringify(c))}catch(e){}}
+function saveCompanyDefault(info){const c={},old=companyDefault();COMP_KEYS.forEach(k=>c[k]=info[k]||"");if(!c.logoName&&old.logoName&&!info.__logoRemoved)c.logoName=old.logoName;try{localStorage.setItem("ihcc_company",JSON.stringify(c))}catch(e){}}
 function applyCompanyDefault(info){const d=companyDefault();if(d.consName)COMP_KEYS.forEach(k=>{if(d[k]!=null)info[k]=d[k]});return info}
 const logoDB={db:null,
   open(){return this.db?Promise.resolve(this.db):new Promise((res,rej)=>{const r=indexedDB.open("ihcc_cem_files",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)})},
@@ -125,18 +125,20 @@ function companyCard(el,info,onChange){
     <div class="noP" style="margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:6px"><label class="filebtn" style="margin:0;color:var(--ink)">Upload logo<input type="file" id="logoIn" accept="image/png,image/jpeg"></label><button class="sm" id="logoDel" style="display:none">Remove</button></div>
     <div id="logoName" class="muted" style="font-size:11px;margin-top:4px;word-break:break-all"></div></div>
    <div class="fg" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-    <div class="span-all"><label>Company name</label><input data-c="consName" placeholder="e.g. ES Techventure Sdn. Bhd."></div>
+    <div class="span-all"><label>Company name</label><input data-c="consName" placeholder="e.g. ABC Consultancy Sdn. Bhd."></div>
     <div class="span-all"><label>Address</label><input data-c="consAddr"></div>
     <div><label>Tel / fax</label><input data-c="consTel" placeholder="Tel : 03 - … Fax : 03 - …"></div>
     <div><label>E-mail</label><input data-c="consEmail" placeholder="E-mail: …"></div></div></div>
-  <p class="muted noP" style="font-size:12px;margin:8px 0 0">Saved as your default (shared with the CEM Calculator). Every new report starts with these company details and logo.</p>`;
+  <div class="row noP" style="margin:8px 0 0;align-items:center"><button class="sm" id="useCo" type="button">↺ Use my saved company details</button><span class="muted" style="font-size:12px">Saved as your default. New reports start blank: click “↺ Use my saved company details” to fill them in.</span></div>`;
   let t;el.querySelectorAll("[data-c]").forEach(i=>{i.value=info[i.dataset.c]||"";i.oninput=()=>{info[i.dataset.c]=i.value;clearTimeout(t);t=setTimeout(()=>saveCompanyDefault(info),600);onChange&&onChange()}});
   const show=async()=>{const box=el.querySelector("#logoPrev"),lg=await getLogo(info);
     if(lg){const u=URL.createObjectURL(new Blob([lg.data],{type:lg.type}));box.innerHTML=`<img src="${u}" style="max-width:160px;max-height:110px;object-fit:contain">`}else box.innerHTML='<span class="muted" style="font-size:12px">No logo</span>';
     el.querySelector("#logoDel").style.display=lg?"":"none";el.querySelector("#logoName").textContent=lg?lg.name:""};
   el.querySelector("#logoIn").onchange=async e=>{const fl=e.target.files[0];if(!fl)return;if(!/png|jpe?g/i.test(fl.type)){toast("Use a PNG or JPG logo");return}
     await logoDB.put({name:fl.name,type:fl.type,data:await fl.arrayBuffer()});info.logoName=fl.name;saveCompanyDefault(info);onChange&&onChange();show();toast("Logo saved. It will appear on the cover page.");e.target.value=""};
-  el.querySelector("#logoDel").onclick=async()=>{await logoDB.del().catch(()=>{});info.logoName="";saveCompanyDefault(info);onChange&&onChange();show()};
+  el.querySelector("#useCo").onclick=()=>{const d=companyDefault();if(!d.consName&&!d.logoName)return toast("No saved company details yet. Key them in once and they are remembered.");
+    applyCompanyDefault(info);el.querySelectorAll("[data-c]").forEach(i=>i.value=info[i.dataset.c]||"");onChange&&onChange();show();toast("Company details filled in")};
+  el.querySelector("#logoDel").onclick=async()=>{await logoDB.del().catch(()=>{});info.logoName="";info.__logoRemoved=true;saveCompanyDefault(info);delete info.__logoRemoved;onChange&&onChange();show()};
   show()}
 
 /* Standard cover page (same layout as the CEM report). c={titles:[...], ref, client, clientDosh, locName, locAddr, rows:[[label,value]]} */
@@ -194,12 +196,34 @@ function appendixCards(el,list,att,onChange){const tt=t=>t.toLowerCase().replace
   el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{const [L,id]=b.dataset.rm.split(":");att[L]=(att[L]||[]).filter(x=>x.id!==id);await fileDB.del("file:"+id).catch(()=>{});onChange();appendixCards(el,list,att,onChange)})}
 
 /* ---------- Dashboard (Supabase) — same login & ih_jobs table as the CEM Calculator ---------- */
-async function initCloud(){const C=window.IHCC_CONFIG||{},st=$("#cloudSt"),say=t=>{if(st)st.textContent=t};
-  try{if(!window.supabase||!C.SUPABASE_URL||/YOUR-PROJECT/i.test(C.SUPABASE_URL)){say("Offline: saved on this device only");return}
+/* ---------- company packages (same table as the dashboard) ---------- */
+const PKG={trial:{n:"Trial",seats:2,mods:["cem","noise","chra","ppt"]},basic:{n:"Basic",seats:2,mods:["cem","noise","chra"],pdfOnly:true},
+  professional:{n:"Professional",seats:5,mods:["cem","noise","chra","ppt"]},enterprise:{n:"Enterprise",seats:null,mods:["cem","noise","chra","ppt"]}};
+const MOD_NAME={cem:"CEM",noise:"Noise Risk Assessment (NRA)",chra:"CHRA",ppt:"PowerPoint presentations"};
+function lockPage(title,msg,btns){const d=document.createElement("div");d.id="ihLock";
+  d.style.cssText="position:fixed;inset:0;z-index:999;background:rgba(20,21,23,.78);display:grid;place-items:center;padding:16px";
+  d.innerHTML=`<div style="background:var(--card,#fff);color:var(--ink,#1f2124);max-width:440px;width:100%;border-radius:14px;padding:26px;border-top:6px solid #f5b800;box-shadow:0 20px 60px rgba(0,0,0,.35)">
+    <div style="font-size:34px;line-height:1">🔒</div><h2 style="margin:10px 0 6px;font-size:20px">${esc(title)}</h2><p style="margin:0 0 18px;color:var(--mute,#6f6a60)">${msg}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${btns}</div></div>`;document.body.appendChild(d)}
+function upgradeLink(what){const wa=String((window.IHCC_CONFIG||{}).ADMIN_WHATSAPP||"").replace(/\D/g,"");
+  return wa?`<a href="https://wa.me/${wa}?text=${encodeURIComponent("Hello, I'd like to upgrade our Industrial Hygiene System Monitoring package to use "+what+".")}" target="_blank" rel="noopener" style="background:#25d366;color:#fff;border-radius:8px;padding:9px 14px;text-decoration:none;font-weight:600">📲 Ask to upgrade</a>`:""}
+const BACK_BTN=`<a href="index.html" style="background:#f5b800;color:#1f2124;border-radius:8px;padding:9px 14px;text-decoration:none;font-weight:600">← Dashboard</a>`;
+/* module = "noise" | "chra": checks login, subscription and the company's package */
+async function initCloud(module){const C=window.IHCC_CONFIG||{},st=$("#cloudSt"),say=t=>{if(st)st.textContent=t};
+  try{if(C.TEST_MODE){say("Test mode: saved on this device only");return}
+    if(!window.supabase||!C.SUPABASE_URL||/YOUR-PROJECT/i.test(C.SUPABASE_URL)){say("Offline: saved on this device only");return}
     const sb=window.supabase.createClient(C.SUPABASE_URL.trim().replace(/\/$/,""),String(C.SUPABASE_ANON_KEY||"").trim());const {data:{session}}=await sb.auth.getSession();
-    if(!session){say("Not logged in: log in on the dashboard to save jobs");return}
-    const {data}=await sb.from("app_users").select("role").eq("email",(session.user.email||"").toLowerCase()).maybeSingle();if(!data){say("Not authorised for the dashboard");return}
-    window.__sb=sb;window.__role=data.role;say(data.role==="viewer"?"☁️ View only":"☁️ Connected to dashboard")}catch(e){console.error(e);say("Offline: saved on this device only")}}
+    if(!session){say("Not logged in");return lockPage("Please log in","Log in on the dashboard first, then open this page again.",`<a href="index.html" style="background:#f5b800;color:#1f2124;border-radius:8px;padding:9px 14px;text-decoration:none;font-weight:600">Log in</a>`)}
+    const {data}=await sb.from("app_users").select("*").eq("email",(session.user.email||"").toLowerCase()).maybeSingle();
+    if(!data){say("Not authorised");return lockPage("Waiting for approval","Your account isn't approved yet. Please wait for the administrator.",BACK_BTN)}
+    if(data.valid_until&&data.valid_until<isoD(new Date())){say("Subscription ended");return lockPage("Subscription ended",`Your subscription ended on ${esc(data.valid_until)}. Please contact the administrator to renew.`,BACK_BTN+upgradeLink("the system again"))}
+    window.__sb=sb;window.__role=data.role;window.__org=data.org_id||"";
+    if(data.org_id){const {data:o,error}=await sb.from("organizations").select("name,plan").eq("id",data.org_id).maybeSingle();
+      const pk=!error&&o&&PKG[o.plan];window.__pkg=pk||null;
+      if(pk){if(pk.pdfOnly)document.body.classList.add("pdfOnly");
+        if(module&&!pk.mods.includes(module)){say(pk.n+" package");return lockPage(`${MOD_NAME[module]} isn't in your ${pk.n} package`,
+          `Your company (${esc(o.name)}) is on the <b>${pk.n}</b> package, which includes ${pk.mods.map(m=>MOD_NAME[m]).join(", ")}. Upgrade to <b>Professional</b> to use ${MOD_NAME[module]}.`,BACK_BTN+upgradeLink(MOD_NAME[module]))}}}
+    say(data.role==="viewer"?"☁️ View only":"☁️ Connected to dashboard")}catch(e){console.error(e);say("Offline: saved on this device only")}}
 const slugId=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"x";
 const isoD=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
 const addMo=(s,m)=>{const d=new Date((s||isoD(new Date()))+"T00:00:00");d.setMonth(d.getMonth()+m);return isoD(d)};

@@ -1,7 +1,7 @@
 /* Chemical Health Risk Assessment (CHRA) report generator — USECHH Regulations 2000 / DOSH CHRA Manual 3rd Ed. (2018) */
 const KEY="ihcc_chra1";
-const BLANK={info:{nth:"first",consName:"",nextReassess:""},wus:[],prev:[],text:{},att:{}};
-let st=Store.load(KEY,BLANK);if(!st.info.consName)applyCompanyDefault(st.info);st.att=st.att||{};const save=()=>Store.save(KEY,st);
+const BLANK={info:{nth:"",consName:"",nextReassess:""},wus:[],prev:[],text:{},att:{}};
+let st=Store.load(KEY,BLANK);st.att=st.att||{};const save=()=>Store.save(KEY,st);
 const chraAppx=()=>[...st.wus.map((w,i)=>["1"+String.fromCharCode(65+i),`FORMS A TO D: ${String(w.name).toUpperCase()}`]),["2","TABLES EXCERPT FROM CHRA MANUAL 3RD EDITION"],["3","LAYOUT OF WORK AREA"],["4","CERTIFICATE OF COMPETENT PERSON"]];
 const newWU=n=>({name:n||"New work unit",area:"",male:"",female:"",date:"",hours:"",health:"",healthRep:"",suscept:"",abnormal:"",mixed:"",ingestion:"",other:"",chems:[],inh:[],derm:[],tc:[],oc:[],erp:[],em:{existing:"",rec:""},ms:{existing:"",rec:""},specific:[]});
 
@@ -120,7 +120,7 @@ function model(){const I=st.info,a=analyse(),B=[],T=(cap,head,rows,o={})=>B.push
   B.push({t:"pb"},{t:"toc"},{t:"pb"});
   /* 1.0 */
   B.push({t:"h1",x:"1.0 INTRODUCTION"},{t:"h2",x:"1.1 Company and Work Site"},{t:"p",x:I.background||""},
-    {t:"p",x:`As part of the commitment to fulfil Part IV of the USECHH Regulations 2000, the CHRA was carried out at ${I.clientShort||I.client} on ${I.assessDate}. This is the ${I.nth} assessment and was conducted in accordance with A Manual of Recommended Practice on Assessment of the Health Risks Arising from the Use of Chemicals Hazardous to Health at the Workplace (First Reprint 2018) – 3rd Edition, DOSH.`},
+    {t:"p",x:`As part of the commitment to fulfil Part IV of the USECHH Regulations 2000, the CHRA was carried out at ${I.clientShort||I.client} on ${I.assessDate}. This is the ${I.nth||"first"} assessment and was conducted in accordance with A Manual of Recommended Practice on Assessment of the Health Risks Arising from the Use of Chemicals Hazardous to Health at the Workplace (First Reprint 2018) – 3rd Edition, DOSH.`},
     {t:"h2",x:"1.2 Objectives and Scope of Assessment"},{t:"ul",items:["To identify the hazards posed by chemical substances produced, processed, handled, stored, transported, disposed or treated within the workplace;","To evaluate the degree of exposure of employees (inhalation, skin absorption or ingestion);","To evaluate the adequacy of existing control measures;","To conclude on the significance of the health risk posed by the chemical hazards; and","To recommend further appropriate control measures to prevent or reduce risks."]},
     {t:"p",x:`This assessment covers ${a.T.nchem} chemicals according to the chemical register provided, across ${nw(st.wus.length)} work units: ${listTxt(st.wus.map(w=>w.name))}. The site assessment was conducted by ${I.assessor} (${I.assessorReg})${I.assistant?`, assisted by ${I.assistant} (${I.assistantReg})`:""}${I.others?` and ${I.others}`:""}. Information was provided by ${I.pic||"the person-in-charge"}.`});
   B.push({t:"h2",x:"1.3 Summary of Previous Assessment"});

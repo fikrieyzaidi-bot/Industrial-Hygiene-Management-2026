@@ -93,9 +93,10 @@ tr.blank td{opacity:.55}
 .logo-prev{width:150px;height:110px;border:1.5px dashed var(--line);border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 auto}
 .logo-prev img{max-width:140px;max-height:100px;object-fit:contain}
 </style>
+<link rel="stylesheet" href="ih-theme.css?v=20261123a">
 </head>
 <body style="visibility:hidden">
-<div class="top noP"><a href="index.html">← Back to dashboard</a><span id="cloudSt" style="font-size:12.5px;opacity:.95;margin-left:6px"></span>
+<div class="top noP"><a href="index.html">← Back to dashboard</a><a href="help.html" target="_blank">📘 Guide</a><span id="cloudSt" style="font-size:12.5px;opacity:.95;margin-left:6px"></span>
   <span style="margin-left:auto;display:flex;gap:8px"><button class="tb" id="bReports">📂 Reports</button><button class="tb" id="bNew">+ New report</button><button class="tb" id="bWipe" title="Clear all data in this report">🗑 Clear data</button></span></div>
 <div class="wrap" id="linkBar" style="padding-bottom:0;display:none"><div class="ok" id="linkTxt" style="margin:0"></div></div>
 <div class="wrap">
@@ -110,20 +111,20 @@ tr.blank td{opacity:.55}
     <div class="row noP" style="margin-top:6px;justify-content:center"><label class="filebtn" style="margin:0">Upload logo<input type="file" id="logoIn" accept="image/png,image/jpeg"></label><button class="sm" id="logoDel" style="display:none">Remove</button></div>
     <div id="logoName" class="muted" style="font-size:11px;text-align:center;margin-top:4px;word-break:break-all"></div></div>
   <div class="fg" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-    <div style="grid-column:1/-1"><label>Company name</label><input data-i="consName" placeholder="e.g. Environmental Science (M) Sdn. Bhd."></div>
+    <div style="grid-column:1/-1"><label>Company name</label><input data-i="consName" placeholder="e.g. ABC Consultancy Sdn. Bhd."></div>
     <div style="grid-column:1/-1"><label>Address</label><input data-i="consAddr"></div>
     <div><label>Tel / fax</label><input data-i="consTel" placeholder="Tel : 03 - … Fax : 03 - …"></div>
     <div><label>E-mail</label><input data-i="consEmail" placeholder="E-mail: …"></div>
   </div>
 </div>
-<p class="muted noP" style="font-size:12px;margin:6px 0 14px">Saved as your default. Every new report starts with these company details and logo.</p>
+<div class="row noP" style="margin:6px 0 14px;align-items:center"><button class="sm" id="useCo" type="button">↺ Use my saved company details</button><span class="muted" style="font-size:12px">Saved as your default. New reports start blank: click “↺ Use my saved company details” to fill them in.</span></div>
 <h3>Client &amp; monitoring</h3>
 <div class="fg" id="info">
   <div><label>Client</label><input data-i="client"></div>
   <div><label>Client DOSH No.</label><input data-i="clientDosh"></div>
   <div><label>Report No. (ESM)</label><input data-i="reportNo"></div>
   <div><label>DOSH Report No.</label><input data-i="doshReportNo"></div>
-  <div><label>Monitoring date</label><input data-i="dates" placeholder="10th – 11th September 2026"></div>
+  <div><label>Monitoring date</label><input data-i="dates" placeholder="e.g. 20 November 2026"></div>
   <div style="grid-column:span 2"><label>Location address</label><input data-i="locAddr" placeholder="Site address (shown centred on the cover)"></div>
   <div><label>Hygiene technician</label><input data-i="htName"></div>
   <div><label>HT DOSH Reg. No.</label><input data-i="htReg"></div>
@@ -132,7 +133,7 @@ tr.blank td{opacity:.55}
   <div><label>CHRA report No.</label><input data-i="chraNo"></div>
   <div class="span-all"><label>Equipment (pump, calibrator, media, anemometer), shown in Table 4 of the report with photos</label>
     <div id="equip"></div>
-    <div class="row noP" style="margin-top:10px"><button class="pri" id="bEqAdd">+ Add equipment</button><button id="bEqReset">Reset to default list</button></div></div>
+    <div class="row noP" style="margin-top:10px"><button id="bEqSaved" title="Fill in the equipment you used last time (details and photos)">↺ Use my saved equipment</button><button class="pri" id="bEqAdd">+ Add equipment</button><button id="bEqReset">Reset to default list</button></div></div>
 </div>
 <h3 style="margin-top:18px">Work area</h3>
 <div class="fg">
@@ -262,9 +263,9 @@ tr.blank td{opacity:.55}
 </div></div>
 <div class="toast" id="toast"></div>
 <div class="busy" id="busy"><div id="busyMsg">Working…</div></div>
-<script src="cem-app.js"></script>
-<script src="cem-report.js"></script>
+<script src="cem-app.js?v=20261123a"></script>
+<script src="cem-report.js?v=20261122c"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
-<script src="cem-slides.js"></script>
+<script src="cem-slides.js?v=20261122b"></script>
 </body>
 </html>

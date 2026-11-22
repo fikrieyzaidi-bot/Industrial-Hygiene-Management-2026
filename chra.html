@@ -7,8 +7,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/docx@9.8.1/dist/index.iife.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<link rel="stylesheet" href="ih-theme.css?v=20261123a">
 </head><body>
-<div class="top noP"><a href="index.html">← Back to dashboard</a><a href="cem.html">🧪 CEM</a><a href="noise.html">🔊 Noise</a><span id="cloudSt" style="font-size:12.5px;opacity:.95;margin-left:6px"></span>
+<div class="top noP"><a href="index.html">← Back to dashboard</a><a href="help.html" target="_blank">📘 Guide</a><a href="cem.html">🧪 CEM</a><a href="noise.html">🔊 Noise</a><span id="cloudSt" style="font-size:12.5px;opacity:.95;margin-left:6px"></span>
  <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="tb" id="bSample">📂 Load previous project</button>
  <label class="tb filebtn" style="background:rgba(255,255,255,.12);color:#fff">⬆ Restore JSON<input type="file" id="inJson" accept=".json"></label>
  <button class="tb" id="bBackup">⬇ Backup JSON</button><button class="tb" id="bNew">+ New report</button><button class="tb" id="bWipe" title="Clear all data in this report">🗑 Clear data</button><button class="tb" id="bTheme">◐</button></span></div>
@@ -19,7 +20,7 @@
 <div class="sec"><h2>1. Report info</h2><div class="card"><div id="coCard"></div>
 <div id="fInfo"><h3 style="margin-top:18px">Client &amp; assessment</h3><div class="fg">
  <div><label>Client</label><input data-f="client"></div><div><label>Client DOSH No.</label><input data-f="doshNo"></div><div><label>Report No. (ESM)</label><input data-f="reportNo"></div><div><label>DOSH Report No.</label><input data-f="doshReportNo"></div>
- <div><label>Assessment date</label><input data-f="assessDate" placeholder="8 September 2026"></div><div class="span2"><label>Location address</label><input data-f="address" placeholder="Site address (shown centred on the cover)"></div><div><label>Location / site name (if different from client)</label><input data-f="locName"></div>
+ <div><label>Assessment date</label><input data-f="assessDate" placeholder="e.g. 20 November 2026"></div><div class="span2"><label>Location address</label><input data-f="address" placeholder="Site address (shown centred on the cover)"></div><div><label>Location / site name (if different from client)</label><input data-f="locName"></div>
  <div><label>CHRA assessor</label><input data-f="assessor"></div><div><label>Assessor DOSH Reg. No.</label><input data-f="assessorReg"></div><div><label>CHRA assistant</label><input data-f="assistant"></div><div><label>Assistant DOSH Reg. No.</label><input data-f="assistantReg"></div>
  <div><label>Date of submission</label><input data-f="submitDate"></div>
 </div>
@@ -42,7 +43,7 @@
 <div class="sec"><h2>7. Download</h2><div class="card" id="dl"></div></div>
 </div>
 <div class="wrap" style="padding-top:0"><div class="sec"><h2>8. Complete &amp; save to dashboard</h2><div class="card" id="dash"></div></div></div>
-<script src="ih-slides.js?v=20261102b"></script><script src="ih-common.js?v=20261102a"></script><script src="chra-sample.js?v=20261102a"></script><script src="chra-app.js?v=20261102a"></script>
+<script src="ih-slides.js?v=20261102b"></script><script src="ih-common.js?v=20261122c"></script><script src="chra-sample.js?v=20261102a"></script><script src="chra-app.js?v=20261122c"></script>
 <script>
 let cur=0,dash=null;
 const lvlPill=l=>`<span class="pill ${l==="High"?"p-over":l==="Moderate"?"p-warn":l==="Low"?"p-safe":""}">${l}</span>`;
@@ -84,11 +85,11 @@ function drawAll(){st.att=st.att||{};companyCard($("#coCard"),st.info,()=>save()
   textsUI($("#texts"),TEXTS,()=>st,analyse,save);
   appendixCards($("#att"),chraAppx(),st.att,()=>{save();dl&&dl.refresh()});dash=dashboardCard($("#dash"),dashJobs,st.info);mkDl();
   if(cur>=st.wus.length)cur=0;drawTabs();drawWU();refresh()}
-$("#bSample").onclick=()=>{if(st.wus.length&&!confirm("Replace current data with the previous project (PCM Klang Motor – Toyota Body & Paint Kapar CHRA 2026)?"))return;st=structuredClone(window.CHRA_SAMPLE);applyCompanyDefault(st.info);cur=0;drawAll();toast("Previous project loaded")};
-$("#bNew").onclick=()=>{if(!confirm("Start a new blank CHRA report? Download a JSON backup first if needed."))return;st=structuredClone(BLANK);applyCompanyDefault(st.info);cur=0;drawAll()};
+$("#bSample").onclick=()=>{if(st.wus.length&&!confirm("Replace current data with the previous project (PCM Klang Motor – Toyota Body & Paint Kapar CHRA 2026)?"))return;st=structuredClone(window.CHRA_SAMPLE);cur=0;drawAll();toast("Previous project loaded")};
+$("#bNew").onclick=()=>{if(!confirm("Start a new blank CHRA report? Download a JSON backup first if needed."))return;st=structuredClone(BLANK);cur=0;drawAll()};
 $("#bWipe").onclick=async()=>{if(!confirm("Clear ALL data in this report (results, text and attached appendix files)? Company details and logo are kept. Download a JSON backup first if you need it."))return;
   for(const fs of Object.values(st.att||{}))for(const f of fs)await fileDB.del("file:"+f.id).catch(()=>{});
-  st=structuredClone(BLANK);applyCompanyDefault(st.info);if(typeof cur!=="undefined")cur=0;save();drawAll();toast("Report data cleared")};
+  st=structuredClone(BLANK);if(typeof cur!=="undefined")cur=0;save();drawAll();toast("Report data cleared")};
 $("#bBackup").onclick=()=>backupJson(st,`CHRA_${(st.info.clientShort||st.info.client||"report").replace(/\W+/g,"_")}.json`);
 $("#inJson").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{st={...structuredClone(BLANK),...await readJsonFile(f)};cur=0;drawAll();toast("Restored")}catch(err){toast("Invalid JSON file")}e.target.value=""};
 $("#inForms").onchange=async e=>{let n=[];for(const f of e.target.files){try{const w=await importForms(f);if(w)n.push(w.name)}catch(err){console.error(err);toast(`Could not read ${f.name}`)}}e.target.value="";drawAll();if(n.length)toast(`Imported: ${n.join(", ")}`)};
@@ -102,5 +103,5 @@ let dl=null;function mkDl(){dl=downloadSection($("#dl"),{word:doWord,pdf:doPdf,p
     return[["Summary",rows],["Inhalation (C1)",inh],["Chemicals (B)",chem]]}})}
 $("#bTheme").onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="dark"?"":"dark";localStorage.setItem("ihcc_theme",d.dataset.theme)};
 document.documentElement.dataset.theme=localStorage.getItem("ihcc_theme")||"";
-drawAll();initCloud();
+drawAll();initCloud("chra");
 </script></body></html>

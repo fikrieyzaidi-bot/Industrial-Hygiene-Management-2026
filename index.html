@@ -14,47 +14,80 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-:root{--bg:#eef2f5;--card:#fff;--ink:#1d2a35;--mute:#64748b;--line:#d8e0e7;--pri:#2f5673;--pri2:#3f7aa3;
---safe:#2e8b57;--warn:#d99a1e;--over:#c0392b;--safe-bg:#e3f4ea;--warn-bg:#fdf1d8;--over-bg:#f9e0dd;--chip:#eef3f7}
-[data-theme=dark]{--bg:#0f1720;--card:#18232e;--ink:#e3eaf0;--mute:#94a3b8;--line:#2a3846;--pri:#6aa6d0;--pri2:#8cc0e3;
---safe-bg:#173325;--warn-bg:#3a2e12;--over-bg:#3d1b18;--chip:#22303d}
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1f2124;--mute:#6f6a60;--line:#e7e3d8;--pri:#1f2124;--pri2:#f5b800;--acc:#f5b800;--accInk:#1f2124;--acc2:#fff4cc;
+--side:#1f2124;--sideInk:#c9c5bb;--safe:#2e8b57;--warn:#d98500;--over:#c8372d;--safe-bg:#e3f4ea;--warn-bg:#fdf1d8;--over-bg:#f9e0dd;--chip:#f1efe8}
+[data-theme=dark]{--bg:#121315;--card:#1c1e21;--ink:#ecebe7;--mute:#a19c90;--line:#2e3034;--pri:#f5b800;--pri2:#f5b800;--acc2:#3a3112;
+--side:#0d0e10;--sideInk:#b9b5ab;--safe:#3fb071;--warn:#f0a020;--over:#ef6a5f;--safe-bg:#173325;--warn-bg:#3a2e12;--over-bg:#3d1b18;--chip:#26282c}
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);
+body{margin:0;font:14px/1.45 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);
 padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px}
 button:disabled{opacity:.55;cursor:default}
-button.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+button.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:600}
+button.pri:hover{filter:brightness(.96)}
 button.sm{padding:3px 8px;font-size:12px}
-button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+button.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+a{color:#a87400}[data-theme=dark] a{color:var(--acc)}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:0;border-color:var(--acc)}
 input,select,textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 9px}
 label{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
-.top{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;display:flex;gap:8px;align-items:center;padding:8px 14px;flex-wrap:wrap}
-.top a,.top button{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);text-decoration:none;border-radius:8px;padding:6px 10px;border-style:solid;border-width:1px}
-.top .sp{flex:1}
-.who{font-size:12px;opacity:.9}
-.wrap{max-width:1280px;margin:0 auto;padding:16px}
-header h1{margin:0;font-size:24px}
-header p{margin:2px 0 14px;color:var(--mute)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
-.card h2{margin:0 0 4px;font-size:16px}
+/* ---- Option D layout: charcoal sidebar + safety yellow ---- */
+.side{position:fixed;inset:0 auto 0 0;width:236px;background:var(--side);color:var(--sideInk);padding:20px 14px 14px;display:flex;flex-direction:column;gap:2px;z-index:30;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;margin:0 6px 22px;color:#fff;text-decoration:none}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--acc);color:#1f2124;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.brand b{display:block;font-size:14px;line-height:1.15;color:#fff}.brand small{font-size:11px;opacity:.65;color:var(--sideInk)}
+.side a.nv,.side button.nv{display:flex;align-items:center;gap:11px;width:100%;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--sideInk);font-size:13.5px;text-decoration:none;text-align:left}
+.side .nv:hover{background:rgba(255,255,255,.07);color:#fff}
+.side .nv.on{background:var(--acc);color:#1f2124;font-weight:600}
+.side .nv .i{width:18px;text-align:center;font-size:14px;flex:none;filter:grayscale(.2)}
+.side .sec{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;opacity:.5;margin:16px 12px 4px}
+.side .foot{margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
+.uBox{display:flex;gap:10px;align-items:center;padding:10px 8px 4px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1f2124;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.who{font-size:12.5px;color:#fff;line-height:1.25}.who small{display:block;color:var(--sideInk);opacity:.8;font-size:11.5px}
+.mbar{display:none}
+.main{margin-left:236px}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 30px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+header .crumb{font-size:12px;color:var(--mute);margin-bottom:3px}
+header h1{margin:0;font-size:24px;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:var(--mute)}
+.hAct{display:flex;gap:8px}
+.scrim{display:none}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:6px 0 16px}
+.plan{border:1px solid var(--line);border-top:4px solid var(--pc);border-radius:10px;padding:10px 12px;background:var(--card)}
+.plan b{font-size:14px}.plan .n{float:right;font-size:20px;font-weight:800;color:var(--pc)}
+.plan ul{margin:6px 0 0;padding-left:17px;font-size:12px;color:var(--mute)}
+.subst{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.uBox .exp{display:block;font-size:10.5px;color:var(--acc);opacity:.9}
+#usersT input[type=date]{width:140px;padding:4px 6px}
+#coWrap{margin:0 0 16px}.seat{margin:6px 0 2px}.seat .bar{height:8px;margin-top:3px}
+.upBtn{background:#25d366;color:#fff!important;border-radius:8px;padding:7px 12px;text-decoration:none;font-weight:600;font-size:13px;white-space:nowrap}
+.pkgT td,.pkgT th{font-size:12.5px}.pkgT tr.cur td{background:var(--acc2)}.coLine{display:flex;flex-direction:column;gap:2px;background:var(--acc2);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:10px 14px}
+.coName{display:block;font-size:11px;color:var(--acc);opacity:.95;margin-top:1px}
+#usersT select[data-role]{width:auto;min-width:96px;padding:4px 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(31,33,36,.04)}
+.card h2{margin:0 0 4px;font-size:15.5px}
 .card .sub{color:var(--mute);font-size:12px;margin:0 0 10px}
 .grid{display:grid;gap:14px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
-.kpi b{display:block;font-size:26px}
-.kpi span{color:var(--mute);font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column-reverse;justify-content:flex-end;transition:transform .12s,box-shadow .12s}
+.kpi:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(31,33,36,.08)}
+.kpi b{display:block;font-size:28px;letter-spacing:-.02em;margin-top:4px}
+.kpi span{color:var(--mute);font-size:12px;font-weight:600}
+.kpi.over{border-left-color:var(--over)}.kpi.warn{border-left-color:var(--warn)}.kpi.safe{border-left-color:var(--safe)}
 .kpi.over b{color:var(--over)}.kpi.warn b{color:var(--warn)}.kpi.safe b{color:var(--safe)}
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:var(--chip);white-space:nowrap}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600;background:var(--chip);white-space:nowrap}
 .p-safe{background:var(--safe-bg);color:var(--safe)}.p-warn{background:var(--warn-bg);color:var(--warn)}.p-over{background:var(--over-bg);color:var(--over)}
 .att{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
 .att li{padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:8px;align-items:center}
 .att li:hover{background:var(--chip)}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap}
+th{font-size:11.5px;color:var(--mute);font-weight:600;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
 .tscroll{overflow:auto}
 .heat td,.heat th{text-align:center}
 .heat td.c{cursor:pointer;font-weight:700;font-size:16px;border:2px solid var(--card);border-radius:6px}
@@ -79,7 +112,21 @@ body.ro .kc{cursor:default}
 .modal{position:fixed;inset:0;background:rgba(10,20,30,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal.show{display:flex}
 .modal .box{background:var(--card);border-radius:14px;padding:18px;width:min(520px,100%);max-height:90vh;overflow:auto}
-#mLogin{background:var(--bg)}
+/* ---- login: split screen ---- */
+#mLogin{background:var(--bg);padding:0}
+#mLogin.show{display:flex;align-items:stretch}
+.lpanel{flex:1.1;background:linear-gradient(160deg,#1f2124 0%,#2b2d31 100%);color:#fff;padding:48px 56px 64px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.lpanel:after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:repeating-linear-gradient(135deg,#f5b800 0 22px,#1f2124 22px 44px)}
+.lpanel .ring{position:absolute;right:-140px;bottom:-140px;width:460px;height:460px;border-radius:50%;border:1px solid rgba(255,255,255,.1);box-shadow:0 0 0 60px rgba(255,255,255,.025),0 0 0 120px rgba(255,255,255,.015)}
+.lhead{font-size:clamp(26px,3.2vw,40px);line-height:1.15;font-weight:700;letter-spacing:-.02em;max-width:540px;margin:0 0 14px}.lhead span{color:#f5b800}
+.lpanel p{opacity:.78;max-width:470px;font-size:15px;margin:0}
+.lfeat{display:flex;gap:28px;font-size:12.5px;opacity:.9;flex-wrap:wrap}.lfeat b{display:block;font-size:20px;color:#fff}
+.lright{flex:1;display:grid;place-items:center;padding:24px;overflow:auto}
+#mLogin .box{width:min(390px,100%);border:1px solid var(--line);border-radius:14px;padding:32px;box-shadow:0 14px 40px rgba(31,33,36,.08);max-height:none}
+#mLogin .box h2{font-size:22px}
+#mLogin label{font-size:12.5px;font-weight:600;color:var(--ink);margin:12px 0 6px}
+#mLogin input{height:42px;background:var(--bg)}
+#mLogin button.pri{height:44px;font-size:14.5px;margin-top:4px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chk{display:flex;gap:14px;flex-wrap:wrap}
 .chk label{display:flex;gap:5px;align-items:center;color:var(--ink);font-size:13px}
@@ -96,28 +143,56 @@ body.authed #app{display:block}
 body.ro .ed,body:not(.admin) .adm{display:none!important}
 body.present .noP{display:none!important}
 body.present{font-size:16px}
-@media(max-width:640px){.tlrow{grid-template-columns:120px 1fr}header h1{font-size:20px}}
-@media print{.top,.noP,button{display:none!important}.card{break-inside:avoid}}
+body.present .side,body.present .mbar{display:none}body.present .main{margin-left:0}
+@media(max-width:900px){
+  .side{transform:translateX(-100%);transition:transform .2s}
+  body.navOpen .side{box-shadow:0 0 40px rgba(0,0,0,.35)}
+  body.navOpen .side{transform:none}
+  body.navOpen .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:25}
+  .main{margin-left:0}
+  .mbar{display:flex;position:sticky;top:0;z-index:20;align-items:center;gap:10px;background:var(--side);color:#fff;padding:10px 14px}
+  .mbar button{background:none;border:0;color:#fff;font-size:22px;padding:0 4px;line-height:1}
+  .mbar .logo{width:30px;height:30px;font-size:12px}
+  .wrap{padding:16px}
+  .lpanel{display:none}
+}
+@media(max-width:640px){.tlrow{grid-template-columns:120px 1fr}header h1{font-size:20px}.hAct{width:100%}.hAct button{flex:1}}
+@media print{.side,.mbar,.noP,button{display:none!important}.main{margin-left:0}.card{break-inside:avoid}}
 </style>
 </head>
 <body>
 <div id="app">
-<div class="top">
-  <strong>IH Control</strong><span class="sp"></span>
-  <span class="who" id="who"></span>
-  <a href="cem.html">🧪 CEM</a>
-  <a href="noise.html">🔊 Noise (NRA)</a>
-  <a href="chra.html">⚗️ CHRA</a>
-  <button id="bDemo" class="adm">Load sample data</button>
-  <button id="bPresent">Presentation</button>
-  <button id="bTheme">◐ Theme</button>
-  <button id="bOut">Log out</button>
-</div>
-
-<div class="wrap">
+<aside class="side" id="side">
+  <a class="brand" href="#top"><span class="logo">IH</span><span><b>Industrial Hygiene</b><small>System Monitoring</small></span></a>
+  <a class="nv on" href="#top" data-nav><span class="i">▦</span>Dashboard</a>
+  <a class="nv" href="#secReg" data-nav><span class="i">☰</span>Job register</a>
+  <a class="nv ed" href="#formCard" data-nav><span class="i">＋</span>Register new job</a>
+  <a class="nv" href="#secCtl" data-nav><span class="i">⚠</span>OEL controls</a>
+  <div class="sec">Reports</div>
+  <a class="nv" href="cem.html"><span class="i">🧪</span>CEM</a>
+  <a class="nv" href="noise.html"><span class="i">🔊</span>Noise (NRA)</a>
+  <a class="nv" href="chra.html"><span class="i">⚗️</span>CHRA</a>
+  <div class="sec adm">Admin</div>
+  <a class="nv adm" href="#secUsers" data-nav><span class="i">👥</span>Users &amp; approvals</a>
+  <button class="nv adm" id="bDemo"><span class="i">⟳</span>Load sample data</button>
+  <button class="nv adm" id="bWipeAll" title="Delete all jobs of your company (e.g. after trying the sample data)"><span class="i">🗑</span>Clear data</button>
+  <div class="sec">Help</div>
+  <a class="nv" href="help.html"><span class="i">📘</span>User guide</a>
+  <div class="foot">
+    <button class="nv" id="bTheme"><span class="i">◐</span>Light / dark</button>
+    <button class="nv" id="bOut"><span class="i">⇥</span>Log out</button>
+    <div class="uBox"><span class="av" id="avatar">IH</span><span class="who" id="who"></span></div>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="main">
+<div class="mbar"><button id="bNav" aria-label="Menu">☰</button><span class="logo">IH</span><b style="font-size:14px">Industrial Hygiene</b></div>
+<div class="wrap" id="top">
 <header>
+  <div><div class="crumb"><span id="coHdr"></span>Overview · <span id="hdrDate"></span></div>
   <h1>Industrial Hygiene System Monitoring</h1>
-  <p>Industrial Hygiene job management · Multi-site overview · <span id="hdrDate"></span></p>
+  <p>Industrial Hygiene job management · Multi-site overview</p></div>
+  <div class="hAct"><button id="bPresent" title="Full-screen view for meetings (Esc to exit)">Presentation</button><button class="pri ed noP" id="bNewJob">+ New IH job</button></div>
 </header>
 <div class="banner" id="roBanner" style="display:none">You have view-only access. Ask an admin if you need to edit.</div>
 
@@ -132,7 +207,7 @@ body.present{font-size:16px}
     <p class="sub">Overdue, due soon and over the OEL. Click an item to find it in the register.</p>
     <ul class="att" id="att"></ul>
   </div>
-  <div class="card">
+  <div class="card" id="secCtl">
     <h2>OEL exceedance controls</h2>
     <p class="sub">Every result above the OEL gets a plan following the hierarchy of controls: elimination, substitution, engineering, administrative, PPE.</p>
     <div id="ctlList"></div>
@@ -210,7 +285,7 @@ body.present{font-size:16px}
 </div>
 
 
-<div class="card">
+<div class="card" id="secReg">
   <div class="row" style="justify-content:space-between">
     <h2>IH job register</h2>
     <div class="row" id="views"><button data-v="table" class="on">Table</button><button data-v="kanban">Kanban</button><button data-v="timeline">Timeline</button></div>
@@ -231,30 +306,71 @@ body.present{font-size:16px}
   </div>
 </div>
 
-<div class="card adm noP">
-  <h2>Authorised users</h2>
-  <p class="sub">Only people on this list can open the app. Viewer = read only · Editor = add/edit jobs · Admin = everything plus this list. Each person also needs a login in Supabase → Authentication → Users.</p>
+<div class="card adm noP" id="secUsers">
+  <h2>Users, plans &amp; subscriptions</h2>
+  <p class="sub">New people register with “Create an account” (email or phone) and appear under Pending sign-ups. Approve them with a plan and a subscription period. When the subscription ends, access stops automatically until it is renewed. Subscription dates are set by the product owner; staff approved by a company admin follow that admin's subscription.</p>
+  <div class="plans">
+    <div class="plan" style="--pc:#6f6a60"><span class="n" id="pnViewer">0</span><b>Viewer</b><ul><li>View dashboard, job register &amp; charts</li><li>Open and download finished reports</li><li>No editing</li></ul></div>
+    <div class="plan" style="--pc:#d98500"><span class="n" id="pnEditor">0</span><b>Editor</b><ul><li>Everything in Viewer</li><li>Register &amp; update IH jobs and controls</li><li>Prepare CEM, Noise &amp; CHRA reports and slides</li></ul></div>
+    <div class="plan" style="--pc:#1f2124"><span class="n" id="pnAdmin">0</span><b>Admin</b><ul><li>Everything in Editor</li><li>Approve users, set plans &amp; subscriptions</li><li>Reset passwords, backups, settings</li></ul></div>
+  </div>
+  <div class="subst" id="subSt"></div>
+  <div id="coWrap" style="display:none"></div>
+  <div id="reqWrap" style="display:none;margin-bottom:14px"><h3 style="margin:0 0 6px">Pending sign-ups <span class="pill" id="reqN"></span></h3>
+    <p class="sub" style="margin-top:0">These people created an account and are waiting for access. Choose their plan and subscription period, then Approve, or Reject.</p>
+    <div class="tscroll"><table id="reqT"></table></div></div>
   <div class="tscroll"><table id="usersT"></table></div>
   <div class="row" style="margin:12px 0 4px"><button id="bBackup">⬇ Download backup (jobs + reports)</button><span class="muted" style="font-size:12px">A JSON copy of all jobs and CEM report data. Keep it somewhere safe; it's confidential. Attached files stay in Supabase Storage.</span></div>
   <form id="userForm" class="fg" style="margin-top:10px">
-    <div><label>Email or username</label><input name="email" required></div>
-    <div><label>Name</label><input name="name"></div>
-    <div><label>Role</label><select name="role"><option value="viewer">Viewer</option><option value="editor">Editor</option><option value="admin">Admin</option></select></div>
-    <div><label>&nbsp;</label><button class="pri" style="width:100%">Add / update user</button></div>
+    <div><label>Email or phone number</label><input name="email" placeholder="name@company.com or 012-345 6789" required></div>
+    <div><label>Name</label><input name="name" required></div>
+    <div><label>Password (min. 8)</label><div style="display:flex;gap:6px"><input name="pw" id="ufPw" minlength="8" required autocomplete="new-password" placeholder="type or Generate"><button type="button" id="ufGen" title="Make a random password">Generate</button></div></div>
+    <div><label>Plan</label><select name="role"><option value="viewer">Viewer</option><option value="editor" selected>Editor</option><option value="admin">Admin</option></select></div>
+    <div><label>Subscription</label><select name="term" id="ufTerm"></select></div>
+    <div id="ufOrgWrap" style="display:none"><label>Company</label><select name="org" id="ufOrg"></select></div>
+    <div><label>&nbsp;</label><button class="pri" style="width:100%">Create login</button></div>
   </form>
+  <p class="muted" style="font-size:12px;margin:6px 0 0">Creates the login straight away (already approved). Give the person their email / phone number and this password; they can log in immediately. Use “Reset password” in the list to change it later.</p>
+</div>
 </div>
 </div>
 </div>
 
 <!-- Login -->
-<div class="modal" id="mLogin"><div class="box" style="max-width:360px">
+<div class="modal" id="mLogin">
+<div class="lpanel"><div class="brand" style="margin:0"><span class="logo">IH</span><span><b>Industrial Hygiene</b><small>System Monitoring</small></span></div>
+  <div><div class="lhead">Exposure monitoring, reporting and <span>compliance</span> in one place.</div>
+  <p>CEM, Noise Risk Assessment and CHRA reports, job tracking, deadlines and OEL controls for your industrial hygiene team.</p></div>
+  <div class="lfeat"><div><b>CEM</b>USECHH 2000</div><div><b>NRA</b>Noise Regs 2019</div><div><b>CHRA</b>DOSH Manual 3rd Ed.</div></div><div class="ring"></div></div>
+<div class="lright"><div class="box">
   <h2 style="margin:0">Log in</h2><p class="muted" style="margin:2px 0 14px">Industrial Hygiene System Monitoring</p>
   <form id="loginForm">
-    <label>Username or email</label><input id="lu" autocomplete="username" required>
+    <label>Email or phone number</label><input id="lu" autocomplete="username" placeholder="you@company.com or 012-345 6789" required>
     <label style="margin-top:8px">Password</label><input id="lp" type="password" autocomplete="current-password" required>
     <p id="loginErr" style="color:var(--over);font-size:13px;min-height:1em;margin:8px 0"></p>
     <button class="pri" style="width:100%" id="bLogin">Log in</button>
+    <div id="waBox" style="display:none;margin:10px 0 0"><a id="waLink" target="_blank" rel="noopener" class="btnlink" style="display:block;text-align:center;padding:9px;border-radius:8px;background:#25d366;color:#fff;text-decoration:none;font-weight:600">📲 Notify the administrator on WhatsApp</a></div>
+    <p style="text-align:center;margin:12px 0 0;font-size:13px">New user? <a href="#" id="toSignup">Create an account</a> · <a href="help.html">📘 User guide</a></p>
   </form>
+  <form id="signupForm" style="display:none">
+    <label>Full name</label><input id="suName" autocomplete="name" required>
+    <label style="margin-top:8px">Company name</label><input id="suCo" autocomplete="organization" required placeholder="e.g. ABC Consultancy Sdn Bhd">
+    <p class="muted" style="font-size:11.5px;margin:4px 0 0">Colleagues who register with the same company name share the same data (after approval).</p>
+    <label style="margin-top:8px">Email or phone number</label><input id="suEmail" autocomplete="username" placeholder="you@company.com or 012-345 6789" required>
+    <p class="muted" style="font-size:11.5px;margin:4px 0 0">You will log in with this email or phone number and your password.</p>
+    <label style="margin-top:8px">Password (min. 8 characters)</label><input id="suPw" type="password" autocomplete="new-password" minlength="8" required>
+    <label style="margin-top:8px">Confirm password</label><input id="suPw2" type="password" autocomplete="new-password" minlength="8" required>
+    <p id="suMsg" style="font-size:13px;min-height:1em;margin:8px 0"></p>
+    <button class="pri" style="width:100%" id="bSignup">Create account</button>
+    <p style="text-align:center;margin:12px 0 0;font-size:13px">Already registered? <a href="#" id="toLogin">Log in</a></p>
+  </form>
+</div></div></div>
+
+<!-- New login details -->
+<div class="modal" id="mCreds"><div class="box" style="max-width:420px">
+  <h2 style="margin:0 0 4px">Login created ✅</h2><p class="muted" style="margin:0 0 12px;font-size:13px">Give these details to the user. The password is not shown again.</p>
+  <pre id="credTxt" style="background:var(--chip);border-radius:10px;padding:12px;font:13.5px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:0 0 12px"></pre>
+  <div class="row"><button class="pri" id="credCopy">📋 Copy</button><a id="credWa" target="_blank" rel="noopener" style="display:none;background:#25d366;color:#fff;border-radius:8px;padding:7px 12px;text-decoration:none;font-weight:600">📲 Send on WhatsApp</a><button id="credClose">Close</button></div>
 </div></div>
 
 <!-- Control modal -->
@@ -285,7 +401,8 @@ const DONE="Completed", EFFECTIVE="Verified effective";
 const CFG=window.IHCC_CONFIG||{};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const local={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let sb=null, me=null, role=null, canEdit=false;
+let sb=null, me=null, role=null, canEdit=false, isOwner=false, myOrg=null, myVU=null;
+const canSub=()=>!orgs||isOwner;  /* who may set subscription dates: the owner (or everyone before company.sql) */
 let jobs=[], sites={}, snap={}, sitesSnap="{}";
 let view="table", quick="all", editId=null, ctlFor=null;
 
@@ -296,7 +413,14 @@ const addMonths=(s,m)=>{const d=pd(s)||today();d.setMonth(d.getMonth()+m);return
 const fmtD=s=>{const d=pd(s);return d?d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"–"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const toEmail=u=>{u=u.trim().toLowerCase();return u.includes("@")?u:u+"@"+(CFG.USERNAME_DOMAIN||"ihcc.app")};
+const LOGIN_DOMAIN=String(CFG.USERNAME_DOMAIN||"ihcc.app").trim().toLowerCase();
+/* a phone number: only digits/spaces/+/-/() with 8–15 digits */
+const isPhone=u=>/^\+?[\d\s\-()]+$/.test(String(u).trim())&&(n=>n>=8&&n<=15)(String(u).replace(/\D/g,"").length);
+/* Malaysian style: 012-345 6789 -> 60123456789; +60 12... / 60 12... kept as is */
+const normPhone=u=>{let d=String(u).replace(/\D/g,"");if(d.startsWith("0"))d="6"+d;return d};
+const toEmail=u=>{u=String(u||"").trim().toLowerCase();if(u.includes("@"))return u;if(isPhone(u))return normPhone(u)+"@"+LOGIN_DOMAIN;return u.replace(/\s+/g,"")+"@"+LOGIN_DOMAIN};
+/* how a login ID is shown to people: phone IDs as +60…, usernames without the domain */
+const showId=e=>{e=String(e||"");const m=e.match(/^([^@]+)@(.+)$/);if(!m||m[2]!==LOGIN_DOMAIN)return e;return /^\d{8,15}$/.test(m[1])?"+"+m[1]:m[1]};
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2400)}
 function openM(id){$("#"+id).classList.add("show")} function closeM(id){$("#"+id).classList.remove("show")}
 function confirmBox(msg,fn){$("#confMsg").textContent=msg;$("#confYes").onclick=()=>{closeM("mConf");fn()};openM("mConf")}
@@ -551,19 +675,143 @@ $("#bCsvCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#csv
 $("#bCsvImp").onclick=()=>importRows(parseCsv($("#csvBox").value));
 
 /* ---------- authorised users (admin) ---------- */
+/* companies: the owner sees all, a company admin sees their own (null = company.sql not installed yet) */
+let orgs=null;
+const normCo=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]+/g," ").replace(/\b(sdn|bhd|berhad|plt|ltd|limited|inc)\b/g," ").replace(/\s+/g," ").trim();
+const orgName=id=>{const o=(orgs||[]).find(x=>x.id===id);return o?o.name:"–"};
+const orgByName=n=>(orgs||[]).find(o=>normCo(o.name)===normCo(n));
+async function loadOrgs(){const {data,error}=await sb.from("organizations").select("*").order("name");orgs=error?null:data;return orgs}
 async function loadUsers(){
   if(role!=="admin")return;
+  await loadOrgs();
   const {data,error}=await sb.from("app_users").select("*").order("email");
   if(error){$("#usersT").innerHTML=`<tr><td class="muted">${esc(error.message)}</td></tr>`;return}
-  $("#usersT").innerHTML=`<tr><th>Email</th><th>Name</th><th>Role</th><th></th></tr>`+data.map(u=>`<tr><td>${esc(u.email)}</td><td>${esc(u.name)||"–"}</td>
+  ["viewer","editor","admin"].forEach(r=>$("#pn"+r[0].toUpperCase()+r.slice(1)).textContent=data.filter(u=>u.role===r&&(subLeft(u.valid_until)??0)>=0).length);
+  const act=data.filter(u=>(subLeft(u.valid_until)??0)>=0).length,soon=data.filter(u=>{const n=subLeft(u.valid_until);return n!=null&&n>=0&&n<=30}).length,exp=data.filter(u=>(subLeft(u.valid_until)??0)<0).length;
+  $("#subSt").innerHTML=`<span class="pill p-safe">${act} active</span><span class="pill p-warn">${soon} ending within 30 days</span><span class="pill p-over">${exp} expired</span>`;
+  renderCompanies(data);
+  data.sort((a,b)=>(orgs?orgName(a.org_id).localeCompare(orgName(b.org_id)):0)||((a.valid_until||"9999")<(b.valid_until||"9999")?-1:1));
+  const coCell=u=>!orgs?esc(u.company||"–"):isOwner&&u.email!==me?`<select data-org="${esc(u.email)}" style="width:auto;min-width:130px;padding:4px 6px">${orgs.map(o=>`<option value="${o.id}" ${o.id===u.org_id?"selected":""}>${esc(o.name)}</option>`).join("")}</select>`:esc(orgName(u.org_id));
+  $("#usersT").innerHTML=`<tr><th>Email / phone</th><th>Name</th><th>Company</th><th>Plan</th><th>Valid until</th><th>Status</th><th>Renew</th><th></th></tr>`+data.map(u=>`<tr><td>${esc(showId(u.email))}${u.is_owner?' <span class="pill" title="Product owner">Owner</span>':""}</td><td>${esc(u.name)||"–"}</td><td>${coCell(u)}</td>
     <td><select data-role="${esc(u.email)}" ${u.email===me?"disabled":""}>${["viewer","editor","admin"].map(r=>`<option value="${r}" ${r===u.role?"selected":""}>${r[0].toUpperCase()+r.slice(1)}</option>`).join("")}</select></td>
-    <td>${u.email===me?'<span class="muted">you</span>':`<button class="sm" data-rm="${esc(u.email)}">Remove</button>`}</td></tr>`).join("");
-  $$("[data-role]").forEach(s=>s.onchange=async()=>{const {error}=await sb.from("app_users").update({role:s.value}).eq("email",s.dataset.role);toast(error?error.message:"Role updated");loadUsers()});
-  $$("[data-rm]").forEach(b=>b.onclick=()=>confirmBox(`Remove access for ${b.dataset.rm}?`,async()=>{const {error}=await sb.from("app_users").delete().eq("email",b.dataset.rm);toast(error?error.message:"Access removed");loadUsers()}));
+    <td>${canSub()&&u.email!==me?`<input type="date" data-vu="${esc(u.email)}" value="${esc(u.valid_until||"")}">`:esc(u.valid_until?fmtD(u.valid_until):"No expiry")}</td>
+    <td>${subPill(u.valid_until)}</td>
+    <td style="white-space:nowrap">${u.email===me||!canSub()?"":`<select class="sm" data-renew="${esc(u.email)}" style="width:auto;padding:3px 6px;font-size:12px"><option value="">Renew…</option>${TERMS.map(([v,l])=>`<option value="${v}">+ ${l}</option>`).join("")}</select>`}</td>
+    <td style="white-space:nowrap"><button class="sm" data-pw="${esc(u.email)}" title="Set a new password for this user">Reset password</button> ${u.email===me?'<span class="muted">you</span>':`<button class="sm" data-rm="${esc(u.email)}">Remove</button>`}</td></tr>`).join("");
+  $$("[data-role]").forEach(s=>s.onchange=async()=>{const {error}=await sb.from("app_users").update({role:s.value}).eq("email",s.dataset.role);toast(error?error.message:"Plan updated");loadUsers()});
+  $$("[data-org]").forEach(s=>s.onchange=()=>confirmBox(`Move ${showId(s.dataset.org)} to ${orgName(s.value)}? They will see that company's data instead.`,()=>saveUser(s.dataset.org,{org_id:s.value})));
+  $$("[data-pw]").forEach(b=>b.onclick=()=>resetPw(b.dataset.pw));
+  $$("[data-vu]").forEach(i=>i.onchange=()=>saveUser(i.dataset.vu,{valid_until:i.value||null}));
+  $$("[data-renew]").forEach(sl=>sl.onchange=()=>{if(!sl.value)return;const u=data.find(x=>x.email===sl.dataset.renew);
+    const end=termEnd(sl.value,u.valid_until);saveUser(u.email,{valid_until:end});toast(`${showId(u.email)} renewed ${end?"until "+fmtD(end):"with no expiry"}`)});
+  $$("[data-rm]").forEach(b=>b.onclick=()=>confirmBox(`Remove access for ${showId(b.dataset.rm)}?`,async()=>{const {error}=await sb.from("app_users").delete().eq("email",b.dataset.rm);toast(error?error.message:"Access removed");loadUsers()}));
+  $("#ufOrgWrap").style.display=orgs&&isOwner?"":"none";$("#ufTerm").closest("div").style.display=canSub()?"":"none";
+  if(orgs)$("#ufOrg").innerHTML=orgs.map(o=>`<option value="${o.id}" ${o.id===myOrg?"selected":""}>${esc(o.name)}</option>`).join("");
+  loadRequests();
 }
+/* ---------- company packages ---------- */
+const PKG={trial:{n:"Trial",seats:2,inc:"Everything, to try it out",pdfOnly:false},
+  basic:{n:"Basic",seats:2,inc:"Dashboard, CEM, Noise (NRA) & CHRA reports · PDF only",pdfOnly:true},
+  professional:{n:"Professional",seats:5,inc:"Everything: + Word (editable), Excel & PowerPoint presentations",pdfOnly:false},
+  enterprise:{n:"Enterprise",seats:null,inc:"Everything, unlimited users",pdfOnly:false}};
+const pkgOf=o=>o&&PKG[o.plan]?PKG[o.plan]:null;
+const seatLim=o=>{if(!o)return null;if(o.max_users!=null&&o.max_users!=="")return +o.max_users;const p=pkgOf(o);return p?p.seats:null};
+const activeIn=(users,id)=>users.filter(u=>u.org_id===id&&(subLeft(u.valid_until)??0)>=0).length;
+const pkgTable=cur=>`<div class="tscroll" style="margin-top:10px"><table class="pkgT"><tr><th>Package</th><th>Users</th><th>Included</th></tr>${Object.entries(PKG).map(([k,p])=>
+  `<tr${k===cur?' class="cur"':""}><td><b>${p.n}</b>${k===cur?' <span class="pill p-safe">current</span>':""}</td><td>${p.seats==null?"Unlimited":p.seats}</td><td>${p.inc}</td></tr>`).join("")}</table></div>`;
+const upgradeBtn=(co,pk)=>{const wa=String(CFG.ADMIN_WHATSAPP||"").replace(/\D/g,"");return wa?`<a class="upBtn" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(`Hello, I'd like to upgrade ${co} from the ${pk} package of Industrial Hygiene System Monitoring.`)}">📲 Upgrade package</a>`:""};
+let seatsFull=false;
+function renderCompanies(users){
+  const box=$("#coWrap");seatsFull=false;if(!orgs){box.style.display="none";return}box.style.display="";
+  if(!isOwner){const o=orgs.find(x=>x.id===myOrg),pk=pkgOf(o),lim=seatLim(o),used=activeIn(users,myOrg);seatsFull=lim!=null&&used>=lim;
+    box.innerHTML=`<div class="coLine"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b>Your company: ${esc(o?o.name:"–")}</b>
+      ${pk?`<div style="margin-top:4px">Package: <b>${pk.n}</b> · ${pk.inc}</div>`:""}</div>${pk&&o.plan!=="enterprise"?upgradeBtn(o.name,pk.n):""}</div>
+      ${lim!=null?`<div class="seat"><div class="row" style="justify-content:space-between;font-size:12.5px"><span>Users</span><b>${used} of ${lim} used</b></div><div class="bar"><i style="width:${Math.min(100,used/lim*100)}%;${used>=lim?"background:var(--over)":""}"></i></div></div>`:""}
+      ${seatsFull?`<div style="color:var(--over);font-size:12.5px;font-weight:600">Your package is full. Remove a user or upgrade the package to add more.</div>`:""}
+      <span class="muted" style="font-size:12.5px">Staff who register with this company name appear under Pending sign-ups for you to approve. Only people of your company can see your jobs and reports.</span>
+      <details style="margin-top:4px"><summary style="cursor:pointer;font-size:12.5px">Compare packages</summary>${pkgTable(o&&o.plan)}</details></div>`;
+    const btn=$("#userForm button.pri");if(btn){btn.disabled=seatsFull;btn.title=seatsFull?"Package full":""}
+    return}
+  box.innerHTML=`<h3 style="margin:0 0 6px">Companies <span class="pill">${orgs.length}</span></h3>
+  <p class="sub" style="margin-top:0">Each company only sees its own jobs, reports and settings. Choose each company's package; the user limit is enforced automatically. “Extra seats” overrides the package's user limit (leave empty for the package default).</p>
+  <div class="tscroll"><table><tr><th>Company</th><th>Package</th><th>Users (active / limit)</th><th>Extra seats</th><th>Admins</th><th>Since</th><th></th></tr>${orgs.map(o=>{const us=users.filter(u=>u.org_id===o.id),lim=seatLim(o),act=activeIn(users,o.id);
+    return`<tr><td><b>${esc(o.name)}</b>${o.id===myOrg?' <span class="pill p-safe">yours</span>':""}</td>
+    <td><select data-pkg="${o.id}" style="width:auto;padding:4px 6px">${Object.entries(PKG).map(([k,p])=>`<option value="${k}" ${k===o.plan?"selected":""}>${p.n}</option>`).join("")}</select></td>
+    <td><span class="pill ${lim!=null&&act>=lim?"p-over":"p-safe"}">${act} / ${lim==null?"∞":lim}</span> <span class="muted" style="font-size:11.5px">${us.length-act?`+${us.length-act} expired`:""}</span></td>
+    <td><input type="number" min="1" data-seat="${o.id}" value="${o.max_users??""}" placeholder="${pkgOf(o)&&pkgOf(o).seats!=null?pkgOf(o).seats:"∞"}" style="width:80px;padding:4px 6px"></td>
+    <td style="font-size:12px">${esc(us.filter(u=>u.role==="admin").map(u=>u.name||showId(u.email)).join(", "))||"–"}</td><td>${fmtD(String(o.created_at||"").slice(0,10))}</td>
+    <td><button class="sm" data-ren="${o.id}">Rename</button></td></tr>`}).join("")}</table></div>
+  <details style="margin:6px 0 0"><summary style="cursor:pointer;font-size:12.5px">Packages</summary>${pkgTable()}</details>`;
+  const pkgMissing=e=>/plan|max_users|column/i.test(e&&e.message||"")?"Run packages.sql once in Supabase → SQL Editor first.":e.message;
+  $$("[data-pkg]").forEach(sl=>sl.onchange=async()=>{const {error}=await sb.from("organizations").update({plan:sl.value}).eq("id",sl.dataset.pkg);toast(error?pkgMissing(error):`Package changed to ${PKG[sl.value].n}`);loadUsers()});
+  $$("[data-seat]").forEach(i=>i.onchange=async()=>{const v=i.value===""?null:Math.max(1,parseInt(i.value)||1);const {error}=await sb.from("organizations").update({max_users:v}).eq("id",i.dataset.seat);toast(error?pkgMissing(error):v==null?"Using the package's user limit":`User limit set to ${v}`);loadUsers()});
+  $$("[data-ren]").forEach(b=>b.onclick=async()=>{const o=orgs.find(x=>x.id===b.dataset.ren),n=prompt("Company name",o.name);if(!n||!n.trim())return;
+    const {error}=await sb.from("organizations").update({name:n.trim()}).eq("id",o.id);toast(error?error.message:"Company renamed");loadUsers()});
+}
+/* ---------- subscriptions ---------- */
+const TERMS=[["t14","Trial – 14 days"],["m1","1 month"],["m3","3 months"],["m6","6 months"],["m12","12 months"],["none","No expiry"]];
+const termOpts=(sel="m12")=>TERMS.map(([v,l])=>`<option value="${v}" ${v===sel?"selected":""}>${l}</option>`).join("");
+const termEnd=(t,from)=>{if(t==="none")return null;const base=from&&pd(from)&&pd(from)>=today()?from:iso(today());
+  if(t==="t14"){const d=pd(base);d.setDate(d.getDate()+14);return iso(d)}return addMonths(base,+t.slice(1))};
+const subLeft=v=>v?Math.round((pd(v)-today())/864e5):null;
+const subPill=v=>{const n=subLeft(v);if(n==null)return'<span class="pill p-safe">No expiry</span>';
+  if(n<0)return`<span class="pill p-over">Expired ${fmtD(v)}</span>`;if(n<=14)return`<span class="pill p-warn">${n===0?"Ends today":n+" day"+(n>1?"s":"")+" left"}</span>`;
+  return`<span class="pill p-safe">Active · ${n} days</span>`};
+const colMissing=e=>/valid_until|approved_at|org_id|column/i.test(e&&e.message||"");
+const SQL_HINT="Run the latest signup.sql and company.sql once in Supabase → SQL Editor.";
+async function saveUser(email,patch){const {error}=await sb.from("app_users").update(patch).eq("email",email);
+  toast(error?(colMissing(error)?SQL_HINT:error.message):"Saved");loadUsers()}
+async function resetPw(email){
+  const pw=prompt(`New password for ${showId(email)} (at least 8 characters).\nTell the user this password; they can keep using it.`);
+  if(pw==null)return;if(pw.length<8)return toast("Password must be at least 8 characters");
+  const {error}=await sb.rpc("ih_admin_set_password",{target_email:email,new_password:pw});
+  toast(error?(/does not exist|schema cache|could not find/i.test(error.message)?"Run the latest signup.sql in Supabase first (it adds the reset-password tool).":error.message):`Password updated for ${showId(email)}`)}
+/* ---------- pending sign-ups ---------- */
+const reqSel={};
+async function loadRequests(){
+  const {data,error}=await sb.from("access_requests").select("*").order("created_at");
+  if(error){$("#reqWrap").style.display="block";$("#reqN").textContent="";$("#reqT").innerHTML=`<tr><td class="muted">${/does not exist|schema cache/i.test(error.message)?"Sign-up table not set up yet: run signup.sql once in Supabase → SQL Editor.":esc(error.message)}</td></tr>`;return}
+  $("#reqWrap").style.display=data.length?"block":"none";$("#reqN").textContent=data.length;
+  const target=r=>{const k=(reqSel[r.email]||{}).to;if(k)return k;if(r.org_id)return r.org_id;const m=orgByName(r.company);return m?m.id:"new"};
+  const coSel=r=>{if(!orgs)return esc(r.company)||"–";const t=target(r);
+    if(!isOwner)return`${esc(orgName(r.org_id||myOrg))}<br><span class="pill p-safe">joins your company</span>`;
+    return`<select data-to="${esc(r.email)}" style="width:auto;max-width:220px">${t==="new"||!r.org_id?`<option value="new" ${t==="new"?"selected":""}>➕ New company: ${esc(r.company||r.name||"?")}</option>`:""}${orgs.map(o=>`<option value="${o.id}" ${o.id===t?"selected":""}>${esc(o.name)}${o.id===r.org_id?" (same name)":""}</option>`).join("")}</select>
+      <br><span class="pill ${t==="new"?"p-warn":"p-safe"}" style="margin-top:3px">${t==="new"?"new company":"joins existing company"}</span>`};
+  const defRole=r=>(reqSel[r.email]||{}).rq||(orgs&&isOwner&&target(r)==="new"?"admin":"editor");
+  $("#reqT").innerHTML=`<tr><th>Email / phone</th><th>Name</th><th>Company</th><th>Registered</th><th>Plan &amp; subscription</th><th></th></tr>`+data.map(r=>`<tr><td>${esc(r.phone||showId(r.email))}</td><td>${esc(r.name)||"–"}<div class="muted" style="font-size:11.5px">typed: ${esc(r.company)||"–"}</div></td><td>${coSel(r)}</td><td>${esc(String(r.created_at||"").slice(0,10))}</td>
+    <td style="white-space:nowrap"><select data-rq="${esc(r.email)}" style="width:auto">${["viewer","editor","admin"].map(x=>`<option value="${x}" ${x===defRole(r)?"selected":""}>${x[0].toUpperCase()+x.slice(1)}</option>`).join("")}</select>
+      ${canSub()?`<select data-rt="${esc(r.email)}" style="width:auto">${termOpts((reqSel[r.email]||{}).rt||"m12")}</select>`:`<span class="muted" style="font-size:12px">until ${myVU?fmtD(myVU):"no expiry"}<br>(same as your subscription)</span>`}</td>
+    <td style="white-space:nowrap"><button class="sm pri" data-ok="${esc(r.email)}">Approve</button> <button class="sm" data-no="${esc(r.email)}">Reject</button></td></tr>`).join("");
+  $$("[data-rq],[data-rt],[data-to]").forEach(x=>x.onchange=()=>{const k=x.dataset.rq?"rq":x.dataset.rt?"rt":"to",e=x.dataset.rq||x.dataset.rt||x.dataset.to;(reqSel[e]=reqSel[e]||{})[k]=x.value;if(k==="to")loadRequests()});
+  $$("[data-ok]").forEach(b=>b.onclick=async()=>{const r=data.find(x=>x.email===b.dataset.ok),rl=$(`[data-rq="${CSS.escape(r.email)}"]`).value;
+    const tEl=$(`[data-rt="${CSS.escape(r.email)}"]`),vu=tEl?termEnd(tEl.value):myVU;
+    const row={email:r.email,name:r.name||null,role:rl,valid_until:vu,approved_at:new Date().toISOString()};
+    if(orgs){let to=isOwner?target(r):(r.org_id||myOrg);
+      if(to==="new"){const ex=orgByName(r.company);
+        if(ex)to=ex.id;else{const {data:o,error:oe}=await sb.from("organizations").insert({name:(r.company||r.name||"New company").trim()}).select().single();if(oe)return toast(oe.message);to=o.id;orgs.push(o)}
+        /* other people waiting with the same company name now go to that company's admin too */
+        for(const x of data)if(x.email!==r.email&&!x.org_id&&normCo(x.company)===normCo(r.company))await sb.from("access_requests").update({org_id:to}).eq("email",x.email)}
+      row.org_id=to}
+    const {error}=await sb.from("app_users").upsert(row);
+    if(error)return toast(colMissing(error)?SQL_HINT:error.message);
+    delete reqSel[r.email];await sb.from("access_requests").delete().eq("email",r.email);
+    toast(`${r.name||showId(r.email)} approved: ${rl}${orgs?" · "+orgName(row.org_id):""}, ${vu?"until "+fmtD(vu):"no expiry"}`);loadUsers()});
+  $$("[data-no]").forEach(b=>b.onclick=()=>confirmBox(`Reject the sign-up from ${showId(b.dataset.no)}? They won't get access.`,async()=>{const {error}=await sb.from("access_requests").delete().eq("email",b.dataset.no);toast(error?error.message:"Sign-up rejected");loadUsers()}));
+}
+$("#ufGen").onclick=()=>{const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";let p="";const r=crypto.getRandomValues(new Uint32Array(10));r.forEach(n=>p+=c[n%c.length]);$("#ufPw").value=p};
+function showCreds(u){const appUrl=location.href.split(/[?#]/)[0];
+  const t=`Industrial Hygiene System Monitoring\nLink: ${appUrl}\nLogin: ${u.login}\nPassword: ${u.pw}${u.company?"\nCompany: "+u.company:""}`;
+  $("#credTxt").textContent=t;$("#credCopy").onclick=()=>{navigator.clipboard.writeText(t).then(()=>toast("Copied")).catch(()=>toast("Select the text and copy it"))};
+  const wa=u.phone?u.phone.replace(/\D/g,""):"";$("#credWa").style.display="";$("#credWa").href=(wa?`https://wa.me/${wa}`:"https://wa.me/")+`?text=${encodeURIComponent(`Hi ${u.name||""}, here is your login:\n\n`+t)}`;
+  $("#credClose").onclick=()=>closeM("mCreds");openM("mCreds")}
 $("#userForm").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
-  const {error}=await sb.from("app_users").upsert({email:toEmail(f.email),name:f.name||null,role:f.role});
-  toast(error?error.message:"User saved — create their login in Supabase if they don't have one");if(!error)e.target.reset();loadUsers()};
+  const raw=f.email.trim(),viaPhone=isPhone(raw);
+  if(!viaPhone&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw))return toast("Enter a valid email or phone number (e.g. 012-345 6789)");
+  const email=toEmail(raw),phone=viaPhone?"+"+normPhone(raw):null,org=orgs&&isOwner?(f.org||myOrg):null,vu=canSub()?termEnd(f.term||"m12"):null;
+  const {error}=await sb.rpc("ih_admin_create_user",{p_email:email,p_password:f.pw,p_name:f.name,p_role:f.role,p_org:org,p_valid:vu,p_phone:phone});
+  if(error&&(error.code==="PGRST202"||/could not find the function/i.test(error.message||"")))return toast("Run adduser.sql once in Supabase → SQL Editor to create logins with a password.");
+  if(error)return toast(/user limit/i.test(error.message)?error.message:error.message);
+  e.target.reset();showCreds({login:viaPhone?raw:email,pw:f.pw,name:f.name,phone,company:orgs?orgName(org||myOrg):""});loadUsers()};
 
 $("#bBackup").onclick=async()=>{try{const [{data:J,error:e1},{data:R,error:e2},{data:U}]=await Promise.all([sb.from("ih_jobs").select("*"),sb.from("cem_reports").select("*"),sb.from("app_users").select("*")]);
   if(e1||e2)throw e1||e2;const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),by:me,jobs:J,cemReports:R,users:U},null,1)],{type:"application/json"});
@@ -596,16 +844,33 @@ function sampleData(){
 }
 
 /* ---------- authentication ---------- */
-function loginMsg(m){$("#loginErr").textContent=m}
+function loginMsg(m,ok){const e=$("#loginErr");e.textContent=m;e.style.color=ok?"var(--safe)":"var(--over)"}
 async function afterSignIn(user){
   me=(user.email||"").toLowerCase();
-  const {data,error}=await sb.from("app_users").select("role,name").eq("email",me).maybeSingle();
+  const {data,error}=await sb.from("app_users").select("*").eq("email",me).maybeSingle();
   if(error){await sb.auth.signOut();showLogin(/does not exist|relation|schema cache/i.test(error.message)?"Logged in, but the database isn't set up yet. Run setup.sql in Supabase → SQL Editor, then try again.":"Database error: "+error.message);return}
-  if(!data){await sb.auth.signOut();showLogin(`Logged in as ${me}, but this email isn't on the authorised list. In setup.sql the admin line must use exactly this email; fix it and run the last line again in SQL Editor.`);return}
-  role=data.role;canEdit=role==="admin"||role==="editor";
+  if(!data){const md=user.user_metadata||{};
+    const {data:had}=await sb.from("access_requests").select("email").eq("email",me).maybeSingle();
+    const {error:re}=had?{error:null}:await sb.from("access_requests").insert(Object.assign({email:me,name:md.name||null,company:md.company||null},md.phone?{phone:md.phone}:{}));
+    await sb.auth.signOut();
+    showLogin();loginMsg(re?`Your account (${showId(me)}) is registered but not approved yet. Please wait for the administrator to approve you.`
+      :`Thanks, ${md.name||showId(me)}. Your account is registered and waiting for approval by the administrator. You can log in once you're approved.`,true);
+    if(!re&&!had&&!window.__justSigned)notifyAdmin({name:md.name||showId(me),company:md.company,email:me,phone:md.phone});return}
+  const left=subLeft(data.valid_until);
+  if(left!=null&&left<0){await sb.auth.signOut();showLogin();
+    loginMsg(`Your ${data.role} subscription ended on ${fmtD(data.valid_until)}. Please contact the administrator to renew your access.`);
+    const wa=String(CFG.ADMIN_WHATSAPP||"").replace(/\D/g,"");
+    if(wa){$("#waLink").textContent="📲 Ask the administrator to renew (WhatsApp)";$("#waLink").href=`https://wa.me/${wa}?text=${encodeURIComponent(`Hello, I'd like to renew my Industrial Hygiene System Monitoring subscription.\n\nName: ${data.name||"-"}\nLogin: ${showId(me)}\nPlan: ${data.role}\nEnded: ${fmtD(data.valid_until)}`)}`;$("#waBox").style.display="block"}
+    return}
+  role=data.role;canEdit=role==="admin"||role==="editor";isOwner=!!data.is_owner;myOrg=data.org_id||null;myVU=data.valid_until||null;window.__org=myOrg||"";
   document.body.classList.add("authed");document.body.classList.toggle("ro",!canEdit);document.body.classList.toggle("admin",role==="admin");
   $("#roBanner").style.display=canEdit?"none":"block";
-  $("#who").textContent=(data.name||me)+" · "+role;
+  const nm=data.name||me.split("@")[0];$("#who").innerHTML=`${esc(nm)}<small>${esc(role[0].toUpperCase()+role.slice(1))}</small>`;
+  if(left!=null){$("#who").insertAdjacentHTML("beforeend",`<span class="exp">${left<=14?"⚠ ":""}Valid until ${fmtD(data.valid_until)}</span>`);if(left<=14)setTimeout(()=>toast(`Your subscription ends in ${left} day${left===1?"":"s"} (${fmtD(data.valid_until)}). Contact the administrator to renew.`),800)}
+  $("#avatar").textContent=nm.split(/[\s._-]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"IH";
+  if("org_id" in data){let co="";if(myOrg){const {data:o}=await sb.from("organizations").select("name").eq("id",myOrg).maybeSingle();co=o?o.name:""}
+    if(!myOrg&&!isOwner){await sb.auth.signOut();showLogin();loginMsg("Your account is approved but not linked to a company yet. Please contact the administrator.");return}
+    if(co){$("#who").insertAdjacentHTML("beforeend",`<span class="coName">🏢 ${esc(co)}</span>`);$("#coHdr").textContent=co+" · ";document.title=co+" · Industrial Hygiene System Monitoring"}}
   closeM("mLogin");await loadAll();loadUsers();subscribe();
 }
 function showLogin(msg){document.body.classList.remove("authed","admin","ro");jobs=[];snap={};loginMsg(msg||"");openM("mLogin");setTimeout(()=>$("#lu").focus(),50)}
@@ -613,16 +878,73 @@ $("#loginForm").onsubmit=async e=>{e.preventDefault();if(!sb)return;$("#bLogin")
   const {data,error}=await sb.auth.signInWithPassword({email:toEmail($("#lu").value),password:$("#lp").value});
   $("#bLogin").disabled=false;$("#lp").value="";
   if(error){const m=(error.message||"").toLowerCase();
-    loginMsg(/invalid login|invalid credentials/.test(m)?`Wrong username or password. (Trying ${toEmail($("#lu").value||"")}. That user must exist in Supabase → Authentication → Users.)`
-      :/email not confirmed/.test(m)?"This user isn't confirmed. In Supabase → Authentication → Users, open the user and confirm them (or recreate with “Auto Confirm User” ticked)."
+    loginMsg(/invalid login|invalid credentials/.test(m)?"Wrong email / phone number or password. New here? Use “Create an account” below."
+      :/email not confirmed/.test(m)?"Your account is registered but not activated yet. Please wait for the administrator to approve it."
       :/fetch|network|failed to/.test(m)?"Can't reach Supabase. Check the Project URL in config.js and that the project isn't paused."
       :/api key|apikey|jwt|invalid key/.test(m)?"Supabase rejected the key in config.js. Copy the anon public / publishable key again (no spaces)."
       :"Login failed: "+error.message);return}
   afterSignIn(data.user)};
-$("#bOut").onclick=async()=>{await saving;sb.removeAllChannels();await sb.auth.signOut();showLogin()};
+/* ---------- notify the administrator of a new sign-up (contacts come from config.js) ---------- */
+function notifyAdmin(u){
+  const appUrl=location.href.split(/[?#]/)[0],when=new Date().toLocaleString();
+  const id=u.phone||showId(u.email);
+  const txt=`New account waiting for approval – Industrial Hygiene System Monitoring\n\nName: ${u.name}\nCompany: ${u.company||"-"}\n${u.phone?"Phone":"Email"}: ${id}\nRegistered: ${when}\n\nTo approve: log in as admin at ${appUrl} and open “Pending sign-ups” (bottom of the dashboard).`;
+  const mail=String(CFG.ADMIN_EMAIL||"").trim(),wa=String(CFG.ADMIN_WHATSAPP||"").replace(/\D/g,"");
+  if(mail)fetch("https://formsubmit.co/ajax/"+encodeURIComponent(mail),{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
+    body:JSON.stringify({_subject:`New sign-up for approval: ${u.name} (${u.company||id})`,_template:"table",_captcha:"false",
+      Name:u.name,Company:u.company||"-",[u.phone?"Phone":"Email"]:id,Registered:when,"How to approve":`Log in as admin at ${appUrl} → Pending sign-ups → Approve`})}).catch(()=>{});
+  if(wa){$("#waLink").href=`https://wa.me/${wa}?text=${encodeURIComponent(txt)}`;$("#waBox").style.display="block"}
+}
+/* ---------- self sign-up ---------- */
+const suMsg=(m,ok)=>{const e=$("#suMsg");e.textContent=m;e.style.color=ok?"var(--safe)":"var(--over)"};
+function showForm(sign){$("#waBox").style.display="none";$("#waLink").textContent="📲 Notify the administrator on WhatsApp";$("#loginForm").style.display=sign?"none":"";$("#signupForm").style.display=sign?"":"none";
+  $("#mLogin h2").textContent=sign?"Create an account":"Log in";suMsg("");setTimeout(()=>(sign?$("#suName"):$("#lu")).focus(),50)}
+$("#toSignup").onclick=e=>{e.preventDefault();loginMsg("");showForm(true)};
+$("#toLogin").onclick=e=>{e.preventDefault();loginMsg("");showForm(false)};
+$("#signupForm").onsubmit=async e=>{e.preventDefault();if(!sb)return;
+  const name=$("#suName").value.trim(),company=$("#suCo").value.trim(),raw=$("#suEmail").value.trim(),pw=$("#suPw").value;
+  const viaPhone=isPhone(raw);
+  if(!viaPhone&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw))return suMsg("Enter a valid email (name@company.com) or a phone number (e.g. 012-345 6789).");
+  if(pw!==$("#suPw2").value)return suMsg("The two passwords don't match.");
+  const email=toEmail(raw),phone=viaPhone?"+"+normPhone(raw):"";
+  $("#bSignup").disabled=true;suMsg("Creating your account…",true);
+  /* register through the database (no confirmation e-mail, no e-mail limit); fall back to Supabase sign-up if signup.sql isn't installed yet */
+  let data={user:{identities:[{}]},session:null},error=null;
+  const r=await sb.rpc("ih_register",{p_email:email,p_password:pw,p_name:name,p_company:company||null,p_phone:phone||null,p_code:null});
+    if(r.error&&/could not find|does not exist|schema cache|PGRST202/i.test((r.error.message||"")+(r.error.code||"")))
+    {const r2=await sb.rpc("ih_register",{p_email:email,p_password:pw,p_name:name,p_company:company||null,p_phone:phone||null});
+     if(!r2.error||!/could not find|does not exist|schema cache|PGRST202/i.test((r2.error.message||"")+(r2.error.code||""))){error=r2.error}else
+    ({data,error}=await sb.auth.signUp({email,password:pw,options:{data:{name,company,phone},emailRedirectTo:location.href.split(/[?#]/)[0]}}));}
+  else error=r.error;
+  $("#bSignup").disabled=false;
+  if(error){const m=(error.message||"").toLowerCase();
+    return suMsg(/already registered|already exists/.test(m)?`This ${viaPhone?"phone number":"email"} already has an account. Go back to Log in.`
+      :/invalid/.test(m)&&viaPhone?`Registration by phone isn't accepted by the server. Please register with your email instead, or ask the administrator (the login domain “${LOGIN_DOMAIN}” in config.js must be accepted by Supabase).`
+      :/signups? not allowed|disabled/.test(m)?"Sign-up is turned off. The administrator must enable it in Supabase → Authentication → Sign In / Providers → “Allow new users to sign up”."
+      :/rate limit|too many/.test(m)?"Too many registrations at the moment. Please try again in a little while."
+      :/password/.test(m)?error.message:"Sign-up failed: "+error.message)}
+  $("#suPw").value=$("#suPw2").value="";
+  if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)return suMsg(`This ${viaPhone?"phone number":"email"} already has an account. Go back to Log in.`);
+  showForm(false);window.__justSigned=true;notifyAdmin({name,company,email,phone});
+  if(data.session){await afterSignIn(data.user);}else showLogin();
+  loginMsg(`Thanks, ${name}. Your registration has been received and is waiting for the administrator's approval. Once approved, log in with your ${viaPhone?"phone number":"email"} and password.`,true);
+  $("#lu").value=raw};
+$("#bOut").onclick=async()=>{await saving;sb.removeAllChannels();await sb.auth.signOut();isOwner=false;myOrg=null;$("#coHdr").textContent="";location.reload()};
 
 /* ---------- top bar ---------- */
+$("#bWipeAll").onclick=()=>{const n=jobs.length;if(!n&&!Object.keys(sites).length)return toast("There is no data to clear.");
+  const co=$("#coHdr").textContent.replace(/ · $/,"")||"your company";
+  const a=prompt(`Clear ALL ${n} job${n===1?"":"s"} and the site map of ${co}?\n\nThis cannot be undone. Download a backup first if you may need the data (Users & approvals → Download backup).\nUsers, reports and subscriptions are NOT affected.\n\nType DELETE to confirm:`);
+  if(a==null)return;if(a.trim().toUpperCase()!=="DELETE")return toast("Not cleared: you did not type DELETE.");
+  jobs=[];sites={};render();toast(`Data cleared: ${n} job${n===1?"":"s"} removed`)};
 $("#bDemo").onclick=()=>confirmBox("Replace ALL jobs in the database with sample data? This cannot be undone.",sampleData);
+$("#ufTerm").innerHTML=termOpts("m12");
+/* sidebar navigation */
+const navClose=()=>document.body.classList.remove("navOpen");
+$("#bNav").onclick=()=>document.body.classList.toggle("navOpen");$("#scrim").onclick=navClose;
+$$("[data-nav]").forEach(a=>a.addEventListener("click",()=>{$$("[data-nav]").forEach(x=>x.classList.toggle("on",x===a));navClose()}));
+$("#bNewJob").onclick=()=>{const f=$("#formCard");if(f){f.scrollIntoView({behavior:"smooth"});setTimeout(()=>{const i=f.querySelector("input,select");if(i)i.focus({preventScroll:true})},400)}};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("present"))$("#bPresent").click()});
 $("#bPresent").onclick=()=>{document.body.classList.toggle("present");$("#bPresent").classList.toggle("on")};
 $("#bTheme").onclick=()=>{const d=document.documentElement,n=d.dataset.theme==="dark"?"":"dark";d.dataset.theme=n;local.set("ihcc_theme",n)};
 $$("#views button").forEach(b=>b.onclick=()=>setView(b.dataset.v));

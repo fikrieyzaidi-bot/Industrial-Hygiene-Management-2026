@@ -7,8 +7,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/docx@9.8.1/dist/index.iife.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<link rel="stylesheet" href="ih-theme.css?v=20261123a">
 </head><body>
-<div class="top noP"><a href="index.html">← Back to dashboard</a><a href="cem.html">🧪 CEM</a><a href="chra.html">⚗️ CHRA</a><span id="cloudSt" style="font-size:12.5px;opacity:.95;margin-left:6px"></span>
+<div class="top noP"><a href="index.html">← Back to dashboard</a><a href="help.html" target="_blank">📘 Guide</a><a href="cem.html">🧪 CEM</a><a href="chra.html">⚗️ CHRA</a><span id="cloudSt" style="font-size:12.5px;opacity:.95;margin-left:6px"></span>
  <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="tb" id="bSample">📂 Load previous project</button>
  <label class="tb filebtn" style="background:rgba(255,255,255,.12);color:#fff">⬆ Restore JSON<input type="file" id="inJson" accept=".json"></label>
  <button class="tb" id="bBackup">⬇ Backup JSON</button><button class="tb" id="bNew">+ New report</button><button class="tb" id="bWipe" title="Clear all data in this report">🗑 Clear data</button><button class="tb" id="bTheme">◐</button></span></div>
@@ -19,7 +20,7 @@
 <div class="sec"><h2>1. Report info</h2><div class="card"><div id="coCard"></div>
 <div id="fInfo"><h3 style="margin-top:18px">Client &amp; monitoring</h3><div class="fg">
  <div><label>Client</label><input data-f="client"></div><div><label>Client DOSH No.</label><input data-f="doshNo"></div><div><label>Report No. (ESM)</label><input data-f="reportNo"></div><div><label>DOSH Report No.</label><input data-f="doshReportNo"></div>
- <div><label>Monitoring date</label><input data-f="dates" placeholder="29th &amp; 30th July 2026"></div><div class="span2"><label>Location address</label><textarea data-f="address" rows="2" placeholder="Site address (shown centred on the cover)"></textarea></div><div><label>Location / site name (if different from client)</label><input data-f="locName"></div>
+ <div><label>Monitoring date</label><input data-f="dates" placeholder="e.g. 20 November 2026"></div><div class="span2"><label>Location address</label><textarea data-f="address" rows="2" placeholder="Site address (shown centred on the cover)"></textarea></div><div><label>Location / site name (if different from client)</label><input data-f="locName"></div>
  <div><label>Noise Risk Assessor</label><input data-f="assessor"></div><div><label>Assessor DOSH Reg. No.</label><input data-f="assessorReg"></div><div><label>Assistant assessor</label><input data-f="assistant"></div><div><label>Working hours</label><input data-f="workHours"></div>
 </div>
 <h3 style="margin-top:18px">Assessment details</h3><div class="fg">
@@ -32,7 +33,7 @@
 
 <div class="sec"><h2>2. Instruments (Table 3) & SEGs (Table 5)</h2><div class="card">
  <h3 style="margin-top:0">Instruments — shown in Table 3 of the report with photos</h3>
- <div class="row noP" style="margin-bottom:10px"><select id="eqFrom" style="max-width:420px"></select><button id="bEqCopy">📋 Copy equipment from previous report</button><span class="muted" style="font-size:12px">Copies instruments, calibration dates and photos, so you don't retype them.</span></div>
+ <div class="row noP" style="margin-bottom:10px"><select id="eqFrom" style="max-width:420px"></select><button id="bEqCopy">↺ Use my saved equipment</button><span class="muted" style="font-size:12px">Copies instruments, calibration dates and photos, so you don't retype them.</span></div>
  <div id="instCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px"></div>
  <div class="row noP" style="margin-top:10px"><button class="pri" id="bEqAdd">+ Add instrument</button></div>
  <h3>Similar Exposure Groups — "Match keyword" links personal results to the SEG; "Noise sources" drives Table 13 recommendations</h3><div id="tSeg"></div></div></div>
@@ -55,7 +56,7 @@
 <div class="sec"><h2>9. Download</h2><div class="card" id="dl"></div></div>
 </div>
 <div class="wrap" style="padding-top:0"><div class="sec"><h2>10. Complete &amp; save to dashboard</h2><div class="card" id="dash"></div></div></div>
-<script src="ih-slides.js?v=20261102b"></script><script src="ih-common.js?v=20261102a"></script><script src="noise-sample.js?v=20261102a"></script><script src="noise-app.js?v=20261102a"></script>
+<script src="ih-slides.js?v=20261102b"></script><script src="ih-common.js?v=20261122c"></script><script src="noise-sample.js?v=20261102a"></script><script src="noise-app.js?v=20261122c"></script>
 <script>
 let a=null,dash=null;
 function renderInst(){const F=(i,k,l,ph)=>`<div><label>${l}</label><input data-in="${i}" data-k="${k}" value="${esc(st.inst[i][k]||"")}" placeholder="${ph||""}"></div>`;
@@ -71,7 +72,7 @@ function renderInst(){const F=(i,k,l,ph)=>`<div><label>${l}</label><input data-i
   $$("[data-eqdel]").forEach(b=>b.onclick=()=>{const x=st.inst[+b.dataset.eqdel];if((x.inst||x.id)&&!confirm(`Delete "${x.inst||"this instrument"} ${x.id||""}"?`))return;st.inst.splice(+b.dataset.eqdel,1);save();renderInst();refresh()});
   $$("[data-equp]").forEach(b=>b.onclick=()=>{const i=+b.dataset.equp;[st.inst[i-1],st.inst[i]]=[st.inst[i],st.inst[i-1]];save();renderInst()})}
 function renderEqFrom(){const cur=`${st.info.client||"(no client)"} – ${st.info.reportNo||st.info.dates||"draft"}`,H=equipHistory().filter(h=>h.label!==cur);
-  $("#eqFrom").innerHTML=H.map((h,i)=>`<option value="h${i}">${esc(h.label)} (${new Date(h.at).toLocaleDateString("en-GB")})</option>`).join("")+`<option value="sample">Previous project – PCM Klang Motor (Toyota Sg. Rasah) NRA, July 2026</option>`}
+  $("#eqFrom").innerHTML=H.map((h,i)=>`<option value="h${i}">${esc(h.label)} (${new Date(h.at).toLocaleDateString("en-GB")})</option>`).join("")+`<option value="sample">Built-in sample instruments</option>`}
 $("#bEqCopy").onclick=()=>{const v=$("#eqFrom").value,H=equipHistory().filter(h=>h.label!==`${st.info.client||"(no client)"} – ${st.info.reportNo||st.info.dates||"draft"}`);
   const src=v==="sample"?window.NOISE_SAMPLE.inst:(H[+v.slice(1)]||{}).inst;if(!src||!src.length)return toast("Nothing to copy");
   if(st.inst.length&&!confirm(`Replace the ${st.inst.length} instrument(s) in this report with ${src.length} from the selected report?`))return;
@@ -96,10 +97,10 @@ function drawAll(){st.att=st.att||{};companyCard($("#coCard"),st.info,()=>save()
   textsUI($("#texts"),TEXTS,()=>st,analyse,save);
   dash=dashboardCard($("#dash"),dashJobs,st.info);mkDl();refresh()}
 $("#bSample").onclick=()=>{if(st.personal.length&&!confirm("Replace the current data with the previous project (PCM Klang Motor – Toyota Sg. Rasah NRA, July 2026)?"))return;st=structuredClone(window.NOISE_SAMPLE);applyCompanyDefault(st.info);drawAll();toast("Previous project loaded")};
-$("#bNew").onclick=()=>{if(!confirm("Start a new blank NRA report? Download a JSON backup first if you need the current data."))return;st=structuredClone(BLANK);applyCompanyDefault(st.info);drawAll()};
+$("#bNew").onclick=()=>{if(!confirm("Start a new blank NRA report? Download a JSON backup first if you need the current data."))return;st=structuredClone(BLANK);drawAll()};
 $("#bWipe").onclick=async()=>{if(!confirm("Clear ALL data in this report (results, text and attached appendix files)? Company details and logo are kept. Download a JSON backup first if you need it."))return;
   for(const fs of Object.values(st.att||{}))for(const f of fs)await fileDB.del("file:"+f.id).catch(()=>{});
-  st=structuredClone(BLANK);applyCompanyDefault(st.info);if(typeof cur!=="undefined")cur=0;save();drawAll();toast("Report data cleared")};
+  st=structuredClone(BLANK);if(typeof cur!=="undefined")cur=0;save();drawAll();toast("Report data cleared")};
 $("#bBackup").onclick=()=>backupJson(st,`NRA_${(st.info.clientShort||st.info.client||"report").replace(/\W+/g,"_")}.json`);
 $("#inJson").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{st={...structuredClone(BLANK),...await readJsonFile(f)};drawAll();toast("Restored")}catch(err){toast("Invalid JSON file")}e.target.value=""};
 $("#inDs").onchange=async e=>{let n=0;for(const f of e.target.files){try{n+=await importDatasheet(f)}catch(err){console.error(err);toast(`Could not read ${f.name}`)}}e.target.value="";drawAll();toast(`${n} personal result(s) imported`)};
@@ -111,5 +112,5 @@ let dl=null;function mkDl(){dl=downloadSection($("#dl"),{word:doWord,pdf:doPdf,p
     ["Instruments (Table 3)",[["Instrument","Manufacturer","Model","Equipment ID","Calibration validity"],...st.inst.map(i=>[i.inst,i.mfr,i.model,i.id,i.cal])]]]}})}
 $("#bTheme").onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="dark"?"":"dark";localStorage.setItem("ihcc_theme",d.dataset.theme)};
 document.documentElement.dataset.theme=localStorage.getItem("ihcc_theme")||"";
-drawAll();initCloud();
+drawAll();initCloud("noise");
 </script></body></html>

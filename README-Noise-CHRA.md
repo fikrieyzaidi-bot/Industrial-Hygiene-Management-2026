@@ -86,3 +86,49 @@ Section 8 (Download) has a new **📊 Download presentation (.pptx)** button. It
 The Download section has **📊 Download presentation (.pptx)** (file `ih-slides.js`), in the same style as the CEM deck.
 - **Noise (14 slides):** Cover, Agenda, Introduction, Noise exposure limits & colour zones, Methodology & instruments (photos), Area noise results (chart by zone), Personal exposure results (table), LEX,8h chart, Key findings, Existing controls & PHP adequacy, Recommendations (pictures), Hearing Conservation Programme, Summary, Q&A.
 - **CHRA (14 slides):** Cover, Agenda, Introduction, CHRA methodology, Work units, Hazard identification, Risk results (table), Risk profile chart, Key findings, Adequacy of controls, Recommendations & action priority (pictures), Exposure monitoring & medical surveillance, Summary, Q&A.
+
+## Self sign-up with admin approval (update)
+- Login page: **New user? Create an account** (name, company, email, password).
+- New accounts appear in the dashboard under **Authorised users → Pending sign-ups**; approve as Viewer / Editor / Admin or reject. Emails pre-added to the authorised list get access straight away.
+- Admin is notified of each sign-up: an automatic email (via formsubmit.co) to `ADMIN_EMAIL`, and a **Notify the administrator on WhatsApp** button (wa.me) to `ADMIN_WHATSAPP`. Both are set in `config.js`.
+- One-time setup: run `signup.sql` in Supabase → SQL Editor; Authentication → Sign In / Providers → Email: allow new users to sign up.
+
+## Design: Option D (charcoal + safety yellow) (update)
+- Dashboard: left sidebar menu (Dashboard, Job register, Register new job, OEL controls; Reports: CEM / Noise / CHRA; Admin: Users & approvals, Load sample data; Light/dark, Log out, user badge). On phones the sidebar becomes a ☰ menu.
+- Login: split screen with brand panel and hazard stripe; the Create account form uses the same box.
+- CEM / Noise / CHRA pages: `ih-theme.css` (loaded last) restyles them to match without changing layout or code.
+- Presentation mode: click Presentation again or press Esc to exit.
+
+## Registration by email or phone + subscription plans (update)
+- Create an account / Log in accept **email or phone number** (012-345 6789, +60 12…). Phone IDs are stored as 60123456789@<USERNAME_DOMAIN>; no SMS needed.
+- Every registration lands in **Pending sign-ups** automatically (database trigger in signup.sql), and the admin gets the email + WhatsApp alert.
+- Admin approves with a **plan** (Viewer / Editor / Admin) and **subscription** (14-day trial, 1/3/6/12 months, no expiry).
+- Users table: plan, valid-until date (editable), status (Active / days left / Expired), Renew…, Reset password, Remove. Summary of active / ending / expired and counts per plan.
+- Expired users can't log in (enforced in the database via ih_role()) and get a WhatsApp "ask to renew" button. Users see "Valid until" under their name and a warning 14 days before expiry.
+- Setup: run the latest `signup.sql` once. Registration goes through the database function ih_register (no confirmation e-mails, no e-mail limit; flood guard 30/hour), so the Supabase "Confirm email" setting no longer matters.
+
+## Company separation (multi-company) (update)
+- Run `company.sql` once (order: setup.sql → signup.sql → company.sql). Your existing data becomes the company "ES Techventure"; you are marked as the product **owner**.
+- Every job, CEM report, setting (company details, site map) and file belongs to one company. Users only ever see their own company's data — enforced by the database (row-level security), not just the screen.
+- Registration asks for the **company name**. The same name (capitals, punctuation and "Sdn Bhd / Bhd / PLT" ignored) puts the person in that company's Pending sign-ups; a new name is a new company. Access only after approval.
+- Owner: sees all companies (Companies table, rename, move a user to another company), approves new companies, and sets all subscription dates. Owner does NOT see other companies' jobs/reports.
+- Company admin: sees and approves only their own staff; staff get the same subscription end date as that admin.
+- Log out reloads the page so nothing from the previous company stays on screen.
+
+## Admin creates logins with a password (update)
+- Run `adduser.sql` once (after company.sql).
+- Users section → form: Email or phone, Name, **Password** (type or **Generate**), Plan → **Create login**. The login works immediately (already approved) in the admin's company; a box shows the login details with **Copy** and **Send on WhatsApp**.
+- Company admins can only add / reset passwords for their own company (enforced in the database); the owner can do it for any company.
+
+## Company packages & user limits (update)
+- Run `packages.sql` once (after company.sql and adduser.sql).
+- Packages: **Trial** (2 users, everything) · **Basic** (2 users; dashboard + CEM, Noise & CHRA reports, **PDF only**) · **Professional** (5 users; + Word, Excel, PowerPoint) · **Enterprise** (unlimited). New companies start on Trial; your company is Enterprise.
+- Owner: Companies table → Package dropdown and "Extra seats" (custom user limit). Company admins cannot change their own package.
+- User limit is enforced by the database (adding, approving, moving or renewing a user beyond the limit is refused). Only active subscriptions count.
+- Company admin sees package, "x of y users used", Compare packages and a WhatsApp "Upgrade package" button; Create login is disabled when full.
+- Noise and CHRA pages now require login (like CEM) and follow the package (Basic: PDF only).
+
+## User guide & tutorial videos (update)
+- `help.html` + folder `guide/` (6 MP4 videos with step captions, ~6.5 MB): account & login, IH jobs, CEM, Noise (NRA), CHRA, admin users. All data in the videos is fictional.
+- Linked from the dashboard menu (Help → User guide), the login page and the CEM / NRA / CHRA top bars.
+- Section 1 of every report now starts blank (no logo, no built-in defaults). "↺ Use my saved company details" fills company details + logo; "↺ Use my saved equipment" fills the last equipment list (CEM, with photos) / instruments (NRA).
