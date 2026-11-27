@@ -130,7 +130,7 @@ function model(){const I=st.info,a=analyse(),B=[],T=(cap,head,rows,o={})=>B.push
   /* 2.0 */
   B.push({t:"h1",x:"2.0 PROCESS AND WORK UNIT DESCRIPTION"},{t:"h2",x:"2.1 Process Flow"},...String(I.process||"").split("\n").filter(Boolean).map(x=>({t:"p",x})),
     {t:"h2",x:"2.2 Work Unit Description"},{t:"p",x:`Workers were assessed in work units (similar exposure groups) performing similar tasks with similar potential for exposure to the same CHTH. A total of ${nw(st.wus.length)} work units were determined and assessed (Table 2.1).`});
-  T("Table 2.1 Details of work unit",["No.","Work Unit","Work Area","No. of Workers (M/F)","Description of work"],st.wus.map((w,i)=>[i+1,w.name,w.area,`${w.male||"–"} / ${w.female||"0"}`,w.other||"Refer Appendix 1 (Form A)"]),{small:true,w:[5,18,17,12,48]});
+  T("Table 2.1 Details of work unit",["No.","Work Unit","Work Area","Shift pattern","No. of Workers","Description of work","Chemicals used (in category)"],st.wus.map((w,i)=>[i+1,w.name,w.area||"–",shiftText(w.hours),workersText(w),w.other||"Refer Appendix 1 (Form A)",chemCats(w)]),{small:true,w:[4,12,11,17,9,29,18]});
   /* 3.0 */
   B.push({t:"h1",x:"3.0 ASSESSMENT METHODOLOGY"},{t:"p",x:"The assessment followed the CHRA Manual 3rd Edition (2018) steps:"},{t:"ul",items:["Step 1 – Gather information on the workplace, processes, work units and chemicals (chemical register, SDS, labels).","Step 2 – Divide the work process into work units.","Step 3 – Identify chemicals and their hazard rating (HR 1–5) based on GHS classification (CLASS Regulations 2013) per Table 3 of the Manual.","Step 4 – Assess inhalation exposure: Frequency Rating (FR) and Duration Rating (DR) give FDR = (FR+DR)/2; Magnitude Rating (MR) from degree of release and degree inhaled; Exposure Rating ER = (FDR+MR)/2 (rounded up).","Step 5 – Risk Rating RR = HR × ER: Low (1–4), Moderate (5–12), High (15–25). Dermal risk is determined from hazardous properties, extent and duration of skin contact (H1/H2 high, M1/M2 moderate, L low).","Step 6 – Evaluate adequacy of existing technical controls, organisational controls and emergency response preparedness.","Step 7 – Conclude risk and recommend action with Action Priority (AP1–AP3), exposure monitoring, medical surveillance and specific actions.","Step 8 – Record the assessment (Forms A–D, Appendix 1)."]});
   /* 4.0 */
@@ -181,16 +181,37 @@ function model(){const I=st.info,a=analyse(),B=[],T=(cap,head,rows,o={})=>B.push
 const META=()=>({title:`CHRA Report – ${st.info.client}`,header:`CHRA ${String(st.info.assessDate||"").slice(-4)} ${st.info.client||""}`,footer:`* This report shall not be reproduced, distributed or copied without prior written consent of ${st.info.consName||"the assessor"}.`});
 
 /* ---------- Excel import: 'FORMS A TO D' workbook (CHRA Manual layout) ---------- */
+/* ---- Table 2.1 helpers: shift pattern, workers, chemicals by category ---- */
+function shiftText(h){const s=String(h||"").trim();if(!s)return"–";const lines=s.split("\n"),first=lines[0],iC=first.indexOf("✔");
+  const labels=[[first.search(/normal/i),"Normal shift"],[first.search(/shift/i),"Shift work"]].filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0]);
+  const hit=iC<0?null:(labels.filter(l=>l[0]<iC).pop()||labels.find(l=>l[0]>iC));
+  const rest=lines.length>1?lines.slice(1).join(";"):first.replace(/working arrangement:?|normal|shift work|✔/gi,"");
+  return[hit&&hit[1]+":",...rest.split(/;\s*/).map(x=>x.trim()).filter(Boolean)].filter(Boolean).join("\n")||"–"}
+function workersText(w){const m=+w.male||0,f=+w.female||0,p=[];if(m)p.push(`${m} male${m>1?"s":""}`);if(f)p.push(`${f} female${f>1?"s":""}`);return p.join(", ")||"–"}
+function chemCats(w){const used=(w.chems||[]).filter(c=>!c.released);if(!used.length)return"–";
+  const cats=[...new Set(used.map(c=>String(c.cat||"").trim()).filter(Boolean))];if(cats.length)return listTxt(cats);
+  const names=[...new Set(used.map(c=>firstLine(c.name)))];return names.length>6?names.slice(0,6).join(", ")+` and ${names.length-6} more`:listTxt(names)}
 async function importForms(file){const wb=await readWorkbook(file);const S=n=>wb.Sheets[n];if(!S("Form A")||!S("Form C1")){toast(`${file.name}: not a Forms A–D workbook`);return null}
   const g=(ws,a)=>{const c=ws&&ws[a];return c?cellTxt(c.v):""};
-  const rows=(ws,start,cols,key)=>{const out=[];if(!ws)return out;const R=XLSX.utils.decode_range(ws["!ref"]).e.r+1;
-    for(let r=start;r<=R;r++){const rec={};for(const[k,c]of Object.entries(cols))rec[k]=g(ws,c+r);if(!rec[key]){if(out.length)break;continue}out.push(rec)}return out};
+  /* merged cells (e.g. "Job or task" merged down several chemicals) hold the value only in the first cell: read it from there */
+  const gm=(ws,a)=>{const v=g(ws,a);if(v||!ws||!ws["!merges"])return v;const p=XLSX.utils.decode_cell(a);
+    for(const m of ws["!merges"])if(p.r>=m.s.r&&p.r<=m.e.r&&p.c>=m.s.c&&p.c<=m.e.c)return g(ws,XLSX.utils.encode_cell(m.s));return""};
+  /* a single blank spacer row must not end the table (only 3 blank rows in a row do) */
+  const rows=(ws,start,cols,key,fill)=>{const out=[];if(!ws)return out;const R=XLSX.utils.decode_range(ws["!ref"]).e.r+1;let gap=0;
+    for(let r=start;r<=R;r++){const rec={};for(const[k,c]of Object.entries(cols))rec[k]=(fill&&fill.includes(k)?gm:g)(ws,c+r);if(!rec[key]){if(out.length&&++gap>=3)break;continue}gap=0;out.push(rec)}return out};
   const A=S("Form A"),w=newWU(g(A,"D4"));Object.assign(w,{date:g(A,"H4"),area:g(A,"D5"),male:g(A,"I5"),female:g(A,"K5"),hours:g(A,"D6"),health:g(A,"B8"),healthRep:g(A,"B10"),suscept:g(A,"B12"),abnormal:g(A,"E8"),mixed:g(A,"E10"),ingestion:g(A,"E12"),other:g(A,"B14")});
   const bc={name:"C",ingr:"D",form:"E",hclass:"F",hcode:"G",src:"H",hr:"I",dermal:"J",ingest:"K"};
-  w.chems=[...rows(S("Form B1"),7,bc,"name").map(r=>({...r,released:false})),...rows(S("Form B2"),7,bc,"name").filter(r=>r.name.toUpperCase()!=="NA").map(r=>({...r,released:true}))];
-  w.inh=rows(S("Form C1"),7,{task:"B",chem:"C",fr:"D",dr:"E",fdr:"F",pel:"G",rel:"H",inhaled:"I",mr:"J",er:"K",hr:"L",rr:"M"},"chem").map(r=>({...r,rr:r.rr.split("\n")[0]}));
-  w.derm=rows(S("Form C2"),8,{task:"B",chem:"C",prop:"D",extent:"E",st:"F",lt:"G",risk:"H"},"chem").map(r=>({task:r.task,chem:r.chem,prop:r.prop,extent:r.extent,dur:r.st&&!r.lt?"Short":"Long",risk:r.risk.split("\n")[0]}));
-  w.tc=rows(S("Form D1"),9,{task:"B",chem:"C",roe:"D",iso:"E",isoA:"F",eng:"G",engA:"H",ppe:"I",ppeA:"J",overall:"K",rec:"L",ap:"M"},"chem");
+  /* Form B: rows with only a name (e.g. "Lubricants", "Coolant") are category headings, not chemicals; keep them as the category of the chemicals below */
+  const chemRows=(ws,released)=>{const out=[];if(!ws)return out;const R=XLSX.utils.decode_range(ws["!ref"]).e.r+1;let cat="",gap=0;
+    for(let r=7;r<=R;r++){if(/^HR[1-5]$/i.test(g(ws,"H"+r)))break; /* HR summary block starts */
+      const rec={};for(const[k,c]of Object.entries(bc))rec[k]=g(ws,c+r);
+      if(!rec.name){if(out.length&&++gap>=4)break;continue}gap=0;
+      if(!g(ws,"B"+r)&&!rec.ingr&&!rec.form&&!rec.hclass&&!rec.hcode&&!rec.src&&!rec.hr){cat=rec.name;continue}
+      out.push({...rec,cat,released})}return out};
+  w.chems=[...chemRows(S("Form B1"),false),...chemRows(S("Form B2"),true).filter(r=>r.name.toUpperCase()!=="NA")];
+  w.inh=rows(S("Form C1"),7,{task:"B",chem:"C",fr:"D",dr:"E",fdr:"F",pel:"G",rel:"H",inhaled:"I",mr:"J",er:"K",hr:"L",rr:"M"},"chem",["task"]).map(r=>({...r,rr:r.rr.split("\n")[0]}));
+  w.derm=rows(S("Form C2"),8,{task:"B",chem:"C",prop:"D",extent:"E",st:"F",lt:"G",risk:"H"},"chem",["task"]).filter(r=>r.extent /* skip the legend/summary block below the table */).map(r=>({task:r.task,chem:r.chem,prop:r.prop,extent:r.extent,dur:r.st&&!r.lt?"Short":"Long",risk:r.risk.split("\n")[0]}));
+  w.tc=rows(S("Form D1"),9,{task:"B",chem:"C",roe:"D",iso:"E",isoA:"F",eng:"G",engA:"H",ppe:"I",ppeA:"J",overall:"K",rec:"L",ap:"M"},"chem",["task"]);
   const kv3=ws=>{const out=[];if(!ws)return out;const R=XLSX.utils.decode_range(ws["!ref"]).e.r+1;for(let r=7;r<=R;r++){const b=g(ws,"B"+r),c=g(ws,"C"+r),d=g(ws,"D"+r);if(!b&&!d)continue;out.push({existing:b,adequacy:c,rec:d,head:!c&&!d})}return out};
   w.oc=kv3(S("Form D2"));w.erp=kv3(S("Form D3"));const D4=S("Form D4");if(D4){w.em={existing:g(D4,"B7"),rec:g(D4,"C7")};w.ms={existing:g(D4,"B8"),rec:g(D4,"C8")}}
   w.specific=rows(S("Form D5"),8,{chem:"B",rec:"C"},"chem").filter(x=>x.chem.toLowerCase()!=="none");
