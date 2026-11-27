@@ -263,8 +263,8 @@ async function buildPdf(B){
   const R=await pdf.embedFont(StandardFonts.Helvetica),BD=await pdf.embedFont(StandardFonts.HelveticaBold);
   const PW=595.28,PH=841.89,ML=56,MR=56,CW=PW-ML-MR,TOP=PH-78,BOT=70;
   const INK=rgb(.1,.12,.15),GREY=rgb(.42,.45,.5),NAVY=rgb(.15,.25,.43),GREEN=rgb(.2,.6,.35),HEAD=rgb(.91,.93,.95),LINE=rgb(.35,.38,.42);
-  const I=st.info,client=I.client||"Client",gen=new Set(),attPages=new Set();let page,y;
-  const newPage=()=>{page=pdf.addPage([PW,PH]);gen.add(page);y=TOP;return page};
+  const I=st.info,client=I.client||"Client",gen=new Set(),attPages=new Set(),appxPages=new Set();let page,y,inAppx=false;
+  const newPage=()=>{page=pdf.addPage([PW,PH]);gen.add(page);if(inAppx)appxPages.add(page);y=TOP;return page};
   const tw=(t,f,s)=>f.widthOfTextAtSize(clean(t),s);
   const wrap=(t,f,s,w)=>{const out=[];clean(t).split("\n").forEach(par=>{const words=par.split(/ +/);let line="";words.forEach(wd=>{const test=line?line+" "+wd:wd;if(tw(test,f,s)>w&&line){out.push(line);line=wd}else line=test});out.push(line)});return out};
   const ensure=h=>{if(y-h<BOT)newPage()};
@@ -297,7 +297,7 @@ async function buildPdf(B){
       y-=50;[["HYGIENE TECHNICIAN NAME",I.htName],["DOSH REG. NO.",I.htReg],["DOSH REPORT NO.",I.doshReportNo],["ESM REPORT NO.",I.reportNo],["MONITORING DATE",I.dates]].forEach(([k,v])=>{txt(k,ML+30,y,BD,9.5);txt(": "+String(v||"-").toUpperCase(),ML+230,y,BD,9.5);y-=19});continue}
     if(b.t==="toc"){newPage();tocPage=page;txt("TABLE OF CONTENTS",ML,y-15,BD,15);y-=34;
       B.filter(x=>x.t==="h1"||x.t==="appx").forEach((x,i)=>{const label=x.t==="appx"?`APPENDIX ${x.L}: ${x.T}`:x.x;txt(label,ML,y-10.5,R,10.5);tocPos[label]=y-10.5;y-=19});continue}
-    if(b.t==="h1"){if(b.page)newPage();else ensure(40);toc.push({label:b.x,page});txt(b.x,ML,y-15,BD,15);y-=34;continue}
+    if(b.t==="h1"){if(/^APPENDIX/.test(b.x))inAppx=true;if(b.page)newPage();else ensure(40);toc.push({label:b.x,page});txt(b.x,ML,y-15,BD,15);y-=34;continue}
     if(b.t==="h2"){ensure(36);wrap(b.x,BD,11.5,CW).forEach(l=>{txt(l,ML,y-11.5,BD,11.5);y-=16});y-=5;continue}
     if(b.t==="p"){para(b.x,{s:b.s||10.5,lh:b.s?13.5:15,gap:b.tight?5:7});continue}
     if(b.t==="cap"){ensure(60);let x=ML;txt(b.b+" ",x,y-10.5,BD,10.5);x+=tw(b.b+" ",BD,10.5);txt(b.x,x,y-10.5,R,10.5);y-=18;continue}
@@ -325,7 +325,7 @@ async function buildPdf(B){
     if(b.t==="mono"){ensure(14);txt(b.x,ML,y-9.5,R,9.5);y-=14;continue}
     if(b.t==="twa"){const ls=wrap(b.x,R,9.5,CW-80);ls.forEach((l,i)=>{ensure(14);txt(l,ML,y-9.5,R,9.5);if(i===ls.length-1&&b.b)txt(b.b,ML+tw(l,R,9.5)+2,y-9.5,BD,9.5);y-=14});y-=12;continue}
     if(b.t==="prep"){y-=24;ensure(80);txt("Prepared by,",ML,y-10.5,BD,10.5);y-=26;[["Name",I.htName],["Position",I.htPos],["Registration No.",I.htReg]].forEach(([k,v])=>{txt(`${k} : ${v||"-"}`,ML,y-10.5,R,10.5);y-=17});continue}
-    if(b.t==="appx"){newPage();const label=`APPENDIX ${b.L}: ${b.T}`;toc.push({label,page});cx(label,BD,16,PH/2+10);
+    if(b.t==="appx"){inAppx=true;newPage();const label=`APPENDIX ${b.L}: ${b.T}`;toc.push({label,page});cx(label,BD,16,PH/2+10);
       const fs=st.att[b.L]||[];if(!fs.length)cx("(No document attached)",R,10,PH/2-14,GREY);
       for(const meta of fs){const fl=await idb.get("file:"+meta.id);if(!fl)continue;
         try{if(/pdf/i.test(fl.type)||/\.pdf$/i.test(fl.name)){const src=await PDFDocument.load(fl.data,{ignoreEncryption:true});(await pdf.copyPages(src,src.getPageIndices())).forEach(p=>pdf.addPage(p))}
@@ -334,14 +334,14 @@ async function buildPdf(B){
         catch(e){console.error(e);newPage();txt(`Could not attach ${meta.name}: ${e.message}`,ML,TOP-20,R,10,rgb(.75,.2,.15))}}
       continue}
   }
-  // page numbers count only the report's own pages; attached documents are not numbered or counted
-  const all=pdf.getPages(),repPages=all.filter(p=>gen.has(p)&&!attPages.has(p)),N=repPages.length,hdr=`Chemical Exposure Monitoring at ${client} — Report No.: ${I.reportNo||"-"}`;
+  // page numbers count only the report body (cover to conclusion); every appendix page (divider, Appendix F and attached documents) is neither numbered nor counted
+  const all=pdf.getPages(),hfPages=all.filter(p=>gen.has(p)&&!attPages.has(p)),repPages=hfPages.filter(p=>!appxPages.has(p)),N=repPages.length,hdr=`Chemical Exposure Monitoring at ${client} — Report No.: ${I.reportNo||"-"}`;
   const disc=dd(`This report shall not be reproduced, distributed or copied without prior written consent of ${I.consName||"the consultant"}.`);
   let hs=8;const fitW=()=>tw(hdr,R,hs)+tw(I.dates||"",R,hs)+14;while(fitW()>CW&&hs>6.3)hs-=0.1;const dW=tw(I.dates||"",R,hs);
   let hT=hdr;while(hT.length>10&&tw(hT,R,hs)>CW-dW-14)hT=hT.slice(0,-2);if(hT!==hdr)hT=hT.trim()+"…";
-  repPages.forEach((p,i)=>{page=p;txt(hT,ML,PH-40,R,hs,GREY);txt(I.dates||"",PW-MR-dW,PH-40,R,hs,GREY);
-    txt(disc,ML,36,R,6.8,GREY);const pn=`Page ${i+1} of ${N}`;txt(pn,PW-MR-tw(pn,R,8.5),36,R,8.5,GREY)});
-  page=tocPage;toc.forEach(t=>{if(tocPos[t.label]==null)return;const n=String(repPages.indexOf(t.page)+1);txt(n,PW-MR-tw(n,R,10.5),tocPos[t.label],R,10.5)});
+  hfPages.forEach(p=>{page=p;txt(hT,ML,PH-40,R,hs,GREY);txt(I.dates||"",PW-MR-dW,PH-40,R,hs,GREY);txt(disc,ML,36,R,6.8,GREY)});
+  repPages.forEach((p,i)=>{page=p;const pn=`Page ${i+1} of ${N}`;txt(pn,PW-MR-tw(pn,R,8.5),36,R,8.5,GREY)});
+  page=tocPage;toc.forEach(t=>{if(tocPos[t.label]==null)return;const ix=repPages.indexOf(t.page);if(ix<0)return; /* appendix: no page number */ const n=String(ix+1);txt(n,PW-MR-tw(n,R,10.5),tocPos[t.label],R,10.5)});
   return pdf.save()}
 
 /* ---------------- Word renderer (docx) ---------------- */
@@ -350,7 +350,8 @@ async function pdfPagesAsPng(bytes,scale=1.6){const lib=await getPdfjs(),doc=awa
     await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;out.push({data:new Uint8Array(await (await new Promise(r=>cv.toBlob(r,"image/png"))).arrayBuffer()),w:cv.width,h:cv.height})}
   return out}
 async function buildDocx(B){
-  const D=window.docx,I=st.info,client=I.client||"Client",kids=[];let brk=false;
+  const D=window.docx,I=st.info,client=I.client||"Client";let kids=[],mainKids=null,brk=false;
+  const startAppx=()=>{if(!mainKids){mainKids=kids;kids=[]}}; // appendices go in their own section: no page number, not counted in "of N"
   const AL=D.AlignmentType,W=D.WidthType.PERCENTAGE,SZ=21;
   const run=(text,o={})=>new D.TextRun({text:String(text??""),size:o.size||SZ,bold:!!o.bold,color:o.color});
   const P=(children,o={})=>{const p=new D.Paragraph({children,alignment:o.align,spacing:"line" in o?{after:o.after??120,before:o.before}:{after:o.after??120,line:300,before:o.before},heading:o.heading,pageBreakBefore:brk||!!o.pb,keepNext:o.keepNext});brk=false;return p};
@@ -377,7 +378,7 @@ async function buildDocx(B){
       brk=true;continue}
     if(b.t==="toc"){kids.push(P([run("TABLE OF CONTENTS",{bold:true,size:30})],{after:240}));
       B.filter(x=>x.t==="h1"||x.t==="appx").forEach(x=>kids.push(P([run(x.t==="appx"?`APPENDIX ${x.L}: ${x.T}`:x.x)],{after:110})));brk=true;continue}
-    if(b.t==="h1"){if(b.page)brk=true;kids.push(P([run(b.x,{bold:true,size:30,color:"1D2A35"})],{heading:D.HeadingLevel.HEADING_1,after:240}));continue}
+    if(b.t==="h1"){if(/^APPENDIX/.test(b.x))startAppx();if(b.page)brk=true;kids.push(P([run(b.x,{bold:true,size:30,color:"1D2A35"})],{heading:D.HeadingLevel.HEADING_1,after:240}));continue}
     if(b.t==="h2"){kids.push(P([run(b.x,{bold:true,size:23})],{heading:D.HeadingLevel.HEADING_2,before:120,after:100,keepNext:true}));continue}
     if(b.t==="p"){b.x.split("\n").filter(s=>s.trim()).forEach(s=>{const bl=/^• /.test(s);kids.push(bl?new D.Paragraph({children:[run(s.slice(2),{size:b.s?b.s*2:SZ})],bullet:{level:0},alignment:AL.JUSTIFIED,spacing:{after:100,line:300},pageBreakBefore:brk}):P([run(s,{size:b.s?b.s*2:SZ})],{align:AL.JUSTIFIED,after:b.tight?80:140}));brk=false});continue}
     if(b.t==="cap"){kids.push(P([run(b.b+" ",{bold:true}),run(b.x)],{after:80,keepNext:true}));continue}
@@ -400,7 +401,7 @@ async function buildDocx(B){
     if(b.t==="mono"){kids.push(P([run(b.x,{size:18})],{after:20}));continue}
     if(b.t==="twa"){kids.push(P([run(b.x,{size:18}),run(b.b,{size:18,bold:true})],{after:200}));continue}
     if(b.t==="prep"){kids.push(P([run("Prepared by,",{bold:true})],{before:400}));[["Name",I.htName],["Position",I.htPos],["Registration No.",I.htReg]].forEach(([k,v])=>kids.push(P([run(`${k} : ${v||"-"}`)],{after:60})));continue}
-    if(b.t==="appx"){brk=true;kids.push(P([run(`APPENDIX ${b.L}: ${b.T}`,{bold:true,size:30})],{heading:D.HeadingLevel.HEADING_1,align:AL.CENTER,before:3600,after:200}));
+    if(b.t==="appx"){startAppx();brk=true;kids.push(P([run(`APPENDIX ${b.L}: ${b.T}`,{bold:true,size:30})],{heading:D.HeadingLevel.HEADING_1,align:AL.CENTER,before:3600,after:200}));
       const fs=st.att[b.L]||[];if(!fs.length)kids.push(P([run("(No document attached)",{color:"6B7280"})],{align:AL.CENTER}));
       for(const meta of fs){const fl=await idb.get("file:"+meta.id);if(!fl)continue;
         try{let imgs;if(/pdf/i.test(fl.type)||/\.pdf$/i.test(fl.name)){busy(true,`Adding ${meta.name} to the Word file…`);imgs=(await pdfPagesAsPng(fl.data)).map(d=>[d,"png"])}
@@ -414,10 +415,18 @@ async function buildDocx(B){
   const doc=new D.Document({creator:I.htName||"IH Control",title:`CEM Report ${I.reportNo||""}`,
     styles:{default:{document:{run:{font:"Arial",size:SZ}}},paragraphStyles:[{id:"Heading1",name:"Heading 1",basedOn:"Normal",next:"Normal",run:{font:"Arial",size:30,bold:true,color:"1D2A35"}},{id:"Heading2",name:"Heading 2",basedOn:"Normal",next:"Normal",run:{font:"Arial",size:23,bold:true,color:"1D2A35"}}]},
     numbering:undefined,
-    sections:[{properties:{titlePage:true,page:{size:{width:11906,height:16838},margin:{top:1300,bottom:1200,left:1134,right:1134,header:560,footer:560}}},
-      headers:{default:new D.Header({children:[new D.Paragraph({tabStops:[{type:D.TabStopType.RIGHT,position:9638}],children:[run(hdr,{size:12,color:"6B7280"}),run("\t"+(I.dates||""),{size:12,color:"6B7280"})]})]}),first:new D.Header({children:[new D.Paragraph({children:[]})]})},
-      footers:{default:new D.Footer({children:[new D.Paragraph({tabStops:[{type:D.TabStopType.RIGHT,position:9638}],children:[run(disc,{size:12,color:"6B7280"}),new D.TextRun({children:["\tPage ",D.PageNumber.CURRENT," of ",D.PageNumber.TOTAL_PAGES],size:16,color:"6B7280"})]})]}),first:new D.Footer({children:[new D.Paragraph({children:[]})]})},
-      children:kids}]});
+    sections:(()=>{const pg={size:{width:11906,height:16838},margin:{top:1300,bottom:1200,left:1134,right:1134,header:560,footer:560}};
+      const hd=()=>new D.Header({children:[new D.Paragraph({tabStops:[{type:D.TabStopType.RIGHT,position:9638}],children:[run(hdr,{size:12,color:"6B7280"}),run("\t"+(I.dates||""),{size:12,color:"6B7280"})]})]});
+      const blankH=()=>new D.Header({children:[new D.Paragraph({children:[]})]}),blankF=()=>new D.Footer({children:[new D.Paragraph({children:[]})]});
+      const main={properties:{titlePage:true,page:pg},
+        headers:{default:hd(),first:blankH()},
+        footers:{default:new D.Footer({children:[new D.Paragraph({tabStops:[{type:D.TabStopType.RIGHT,position:9638}],children:[run(disc,{size:12,color:"6B7280"}),new D.TextRun({children:["\tPage ",D.PageNumber.CURRENT," of ",D.PageNumber.TOTAL_PAGES_IN_SECTION],size:16,color:"6B7280"})]})]}),first:blankF()},
+        children:mainKids||kids};
+      if(!mainKids)return[main];
+      const appx={properties:{page:pg},headers:{default:hd()},
+        footers:{default:new D.Footer({children:[new D.Paragraph({children:[run(disc,{size:12,color:"6B7280"})]})]})},
+        children:kids};
+      return[main,appx]})()});
   return D.Packer.toBlob(doc)}
 
 /* ---------------- downloads ---------------- */
